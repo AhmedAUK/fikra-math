@@ -1,17 +1,16 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="تطبيق تفاعلي ثنائي اللغة لفهم وحل أسئلة التناسب الطردي والعكسي للصف الثامن خطوة بخطوة" />
+  <meta name="description" content="Fikra Math Lab — Interactive step-by-step practice worksheets for Class 8 Mathematics." />
   <meta name="theme-color" content="#2563eb" />
-  <title>فكرة | Fikra — مختبر التناسب الطردي والعكسي</title>
+  <title>Fikra Math Lab — Interactive Worksheets Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="worksheets.js"></script>
   <style>
     :root {
-      --app-font: "Segoe UI", "SF Pro Arabic", "Noto Sans Arabic", Tahoma, system-ui, -apple-system, sans-serif;
-      --radius-lg: 18px;
-      --radius-md: 12px;
+      --app-font: system-ui, -apple-system, "Segoe UI", Roboto, "SF Pro Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
       --background: #f5f7fb;
       --card: #ffffff;
       --border: #dfe5f0;
@@ -22,9 +21,6 @@
       --success: #059669;
       --warning: #d97706;
       --error: #dc2626;
-      --chart-1: #2563eb;
-      --chart-2: #059669;
-      --chart-3: #d97706;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -39,9 +35,6 @@
         --success: #10b981;
         --warning: #f59e0b;
         --error: #ef4444;
-        --chart-1: #60a5fa;
-        --chart-2: #34d399;
-        --chart-3: #fbbf24;
       }
     }
 
@@ -56,1187 +49,152 @@
       --success: #10b981;
       --warning: #f59e0b;
       --error: #ef4444;
-      --chart-1: #60a5fa;
-      --chart-2: #34d399;
-      --chart-3: #fbbf24;
     }
 
     body {
       font-family: var(--app-font);
       margin: 0;
       padding: 0;
+      background: var(--background);
+      color: var(--foreground);
       -webkit-tap-highlight-color: transparent;
     }
 
-    .ltr {
-      direction: ltr;
-      unicode-bidi: isolate;
-      text-align: left;
-    }
-
-    .math-pill {
-      direction: ltr;
-      unicode-bidi: isolate;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .lang-en-only .ar-text {
-      display: none !important;
-    }
-
-    .lang-en-only {
-      direction: ltr;
-    }
-
-    .lang-en-only .ar-dir-flip {
-      text-align: left;
-    }
-
-    /* Hide scrollbar cleanly for horizontal tab strip */
-    .no-scrollbar::-webkit-scrollbar {
+    .parent-ar-block {
       display: none;
+      direction: rtl;
+      text-align: right;
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    body.show-parent-ar .parent-ar-block {
+      display: block;
     }
-
-    /* Subtle animations */
-    @keyframes popIn {
-      0% { transform: scale(0.94); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
+    .parent-ar-inline {
+      display: none;
+      direction: rtl;
+      unicode-bidi: isolate;
     }
-    @keyframes bounceSoft {
-      0%, 100% { transform: translateY(0); }
-      40% { transform: translateY(-6px); }
-    }
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.35); }
-      70% { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
-    }
-    @keyframes confettiFall {
-      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
-      100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.4); opacity: 0; }
-    }
-    @keyframes workerBob {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
-    }
-    @keyframes flowBar {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
+    body.show-parent-ar .parent-ar-inline {
+      display: inline;
     }
 
-    .animate-pop { animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .animate-bounce-soft { animation: bounceSoft 0.55s ease; }
-    .worker-bob { animation: workerBob 1.1s ease-in-out infinite; }
-
-    .confetti-piece {
-      position: fixed;
-      width: 9px;
-      height: 9px;
-      border-radius: 3px;
-      pointer-events: none;
-      z-index: 9999;
-      animation: confettiFall 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    input[type="range"].styled-range {
-      height: 6px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    /* Smooth card lift */
-    .card-hover {
+    .card-lift {
       transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
-    .card-hover:hover {
+    .card-lift:hover {
       transform: translateY(-2px);
     }
 
-    .frac {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      vertical-align: middle;
-      line-height: 1.05;
-      margin: 0 3px;
-      font-size: 0.9em;
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .frac .num {
-      border-bottom: 1.5px solid currentColor;
-      padding: 0 4px 1px;
-    }
-    .frac .den {
-      padding: 1px 4px 0;
-    }
-
-    /* Progress ring */
-    .ring-circle {
-      transition: stroke-dashoffset 0.5s ease;
-      transform: rotate(-90deg);
-      transform-origin: 50% 50%;
-    }
+    .animate-fade-up { animation: fadeUp 0.28s ease forwards; }
   </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
-  <div id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-16 space-y-5">
+<body class="min-h-screen antialiased">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-8 pb-16 space-y-6">
 
-    <!-- Top Header -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Brand & Worksheet Title -->
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 font-bold text-lg shadow-sm" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <div class="w-12 h-12 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/>
               <circle cx="12" cy="12" r="4"/>
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="text-base sm:text-xl font-bold tracking-tight truncate">
-              <span class="ar-text">مختبر فكرة التناسب</span>
-              <span class="ltr inline-block text-[var(--muted-foreground)] font-semibold text-sm sm:text-base">Fikra Proportion Lab</span>
-            </h1>
-            <p class="text-xs text-[var(--muted-foreground)] truncate">
-              <span class="ar-text">الصف الثامن • رياضيات • </span>
-              <span class="ltr inline-block">Hawally Pakistan English School • Worksheet 4</span>
-            </p>
+            <h1 class="text-lg sm:text-2xl font-bold tracking-tight truncate">Fikra Math Lab</h1>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] truncate">Hawally Pakistan English School • Class 8 Interactive Worksheets</p>
           </div>
         </div>
 
-        <!-- Compact Controls: Language, Sound, Progress -->
-        <div class="flex items-center gap-2 flex-wrap">
-          <button id="btn-theme" type="button" onclick="toggleTheme()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:border-[var(--primary)] transition cursor-pointer" title="تبديل الوضع الليلي والنهاري / Toggle theme">
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-theme" type="button" onclick="toggleTheme()" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[var(--border)] bg-[var(--background)] text-sm hover:border-[var(--primary)] transition cursor-pointer" title="Toggle Light / Dark mode">
             <span id="theme-icon" aria-hidden="true">🌙</span>
           </button>
 
-          <button id="btn-sound" type="button" onclick="toggleSound()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:border-[var(--primary)] transition cursor-pointer" title="تبديل المؤثرات الصوتية / Toggle sound">
-            <span id="sound-icon" aria-hidden="true">🔔</span>
-            <span class="hidden sm:inline ar-text" id="sound-label">الصوت</span>
-          </button>
-
-          <button id="btn-lang" type="button" onclick="toggleLanguage()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:border-[var(--primary)] transition cursor-pointer">
-            <span id="lang-label">عربي + EN</span>
-          </button>
-
-          <button type="button" onclick="confirmResetProgress()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] hover:border-[var(--error)] transition cursor-pointer" title="إعادة تعيين التقدم / Reset progress">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <button id="btn-parent-ar" type="button" onclick="toggleParentAr()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:border-[var(--primary)] transition cursor-pointer" title="Toggle Arabic notes for parents/teachers">
+            <span>👨‍🏫</span>
+            <span id="parent-ar-label">Parent AR: OFF</span>
           </button>
         </div>
       </div>
 
-      <!-- Gamified Progress Strip -->
-      <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3 pt-3 border-t border-[var(--border)]">
-        <div class="flex items-center gap-2.5 bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2">
-          <div class="relative w-9 h-9 shrink-0">
-            <svg width="36" height="36" viewBox="0 0 36 36">
-              <circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" stroke-width="3.5"></circle>
-              <circle id="progress-ring" class="ring-circle" cx="18" cy="18" r="15" fill="none" stroke="var(--success)" stroke-width="3.5" stroke-dasharray="94.25" stroke-dashoffset="94.25" stroke-linecap="round"></circle>
-            </svg>
-            <span id="ring-pct" class="absolute inset-0 flex items-center justify-center text-xs font-bold tabular-nums">0%</span>
-          </div>
-          <div class="min-w-0">
-            <div class="text-xs text-[var(--muted-foreground)] ar-text">الإنجاز الكلي</div>
-            <div class="text-xs font-bold tabular-nums" id="total-done-text">0 / 33</div>
-          </div>
-        </div>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+        Choose a worksheet below to learn the <strong>core idea</strong> behind every question, explore interactive visuals, and solve step by step at your own pace.
+      </p>
+      <p class="parent-ar-block text-xs sm:text-sm text-[var(--foreground)] bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 leading-relaxed">
+        <strong>ملاحظة لولي الأمر:</strong> الواجهة الأساسية للطالب <strong>بالإنجليزية بالكامل</strong> حتى لا يتشتت، ويمكنك تفعيل زر <strong>Parent AR</strong> في أي وقت (هنا أو داخل أي ورقة عمل) لتظهر لك الشروحات العربية لمساعدته.
+      </p>
 
-        <div class="flex items-center gap-2 bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2">
-          <span class="text-lg" aria-hidden="true">⭐</span>
-          <div class="min-w-0">
-            <div class="text-xs text-[var(--muted-foreground)]"><span class="ar-text">نقاط الخبرة </span><span class="ltr inline-block">XP</span></div>
-            <div class="text-sm font-bold tabular-nums" id="xp-value">0</div>
-          </div>
+      <!-- Global Stats Strip -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-3 border-t border-[var(--border)]">
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2.5">
+          <div class="text-xs text-[var(--muted-foreground)]">Ready</div>
+          <div id="stat-ready" class="text-base sm:text-lg font-bold tabular-nums">1</div>
         </div>
-
-        <div class="flex items-center gap-2 bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2">
-          <span class="text-lg" aria-hidden="true">🔥</span>
-          <div class="min-w-0">
-            <div class="text-xs text-[var(--muted-foreground)]"><span class="ar-text">سلسلة الصح</span></div>
-            <div class="text-sm font-bold tabular-nums" id="streak-value">0</div>
-          </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2.5">
+          <div class="text-xs text-[var(--muted-foreground)]">Completed</div>
+          <div id="stat-solved" class="text-base sm:text-lg font-bold tabular-nums">0 / 33</div>
         </div>
-
-        <div class="hidden sm:flex items-center gap-2 bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2">
-          <span class="text-lg" aria-hidden="true">🏆</span>
-          <div class="min-w-0">
-            <div class="text-xs text-[var(--muted-foreground)] ar-text">المستوى</div>
-            <div class="text-xs font-bold truncate" id="rank-value">مستكشف مبتدئ</div>
-          </div>
+        <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2.5">
+          <div class="text-xs text-[var(--muted-foreground)]">Total XP</div>
+          <div id="stat-xp" class="text-base sm:text-lg font-bold tabular-nums">0</div>
         </div>
       </div>
     </header>
 
-    <!-- Main Navigation Tabs -->
-    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="أقسام التطبيق">
-      <button type="button" role="tab" data-tab="concept" onclick="switchTab('concept')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer shrink-0">
-        💡 <span class="ar-text">الفكرة الذهبية والمختبر</span><span class="ltr hidden en-only-inline">Core Idea &amp; Lab</span>
-      </button>
-      <button type="button" role="tab" data-tab="problems" onclick="switchTab('problems')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer shrink-0">
-        🧭 <span class="ar-text">المسائل خطوة بخطوة (9)</span><span class="ltr hidden en-only-inline">Word Problems (9)</span>
-      </button>
-      <button type="button" role="tab" data-tab="quiz" onclick="switchTab('quiz')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer shrink-0">
-        🎯 <span class="ar-text">تحدي الورقة (24)</span><span class="ltr hidden en-only-inline">Worksheet Quiz (24)</span>
-      </button>
-      <button type="button" role="tab" data-tab="builder" onclick="switchTab('builder')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer shrink-0">
-        🧩 <span class="ar-text">الخريطة + اصنع سؤالك</span><span class="ltr hidden en-only-inline">Blueprint &amp; Builder</span>
-      </button>
-    </nav>
+    <!-- Search / Filter Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-sm sm:text-base font-bold">
+        Choose a Worksheet
+        <span class="parent-ar-inline text-xs font-medium text-[var(--muted-foreground)] mr-2">— اختر ورقة العمل المطلوبة</span>
+      </h2>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="setFilter('all')" id="flt-all" class="flt-btn px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition">All</button>
+        <button type="button" onclick="setFilter('ready')" id="flt-ready" class="flt-btn px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition">Available</button>
+        <button type="button" onclick="setFilter('soon')" id="flt-soon" class="flt-btn px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition">Coming Soon</button>
+      </div>
+    </div>
 
-    <!-- ========================================== -->
-    <!-- TAB 1: CORE CONCEPT & INTERACTIVE LAB       -->
-    <!-- ========================================== -->
-    <section id="tab-concept" class="tab-panel space-y-5 animate-pop">
-      <!-- The Two-Arrow Compass -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
-        <div class="space-y-1">
-          <h2 class="text-base sm:text-lg font-bold">
-            <span class="ar-text">السر الكبير لكل أسئلة الورقة: «اختبار السهمين» في 3 ثوانٍ!</span>
-            <span class="ltr block text-sm font-medium text-[var(--muted-foreground)]">The 3-Second Two-Arrow Test: One Idea Solves Everything</span>
-          </h2>
-          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] ar-text">
-            قبل أن تحسب أي رقم، اسأل نفسك سؤالاً واحداً فقط: <strong>إذا زادت الكمية الأولى، ماذا يحدث للثانية؟</strong>
+    <!-- Worksheets Grid -->
+    <main id="ws-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-up"></main>
+
+    <!-- Parent How-To Card (Always compact & clean, expands Arabic when Parent AR is ON) -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-2.5">
+      <details class="group">
+        <summary class="flex items-center justify-between gap-2 cursor-pointer list-none text-xs sm:text-sm font-bold">
+          <span>➕ Parent / Teacher Guide: How to add a new worksheet file</span>
+          <span class="text-[var(--muted-foreground)] group-open:rotate-180 transition-transform">▾</span>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-[var(--border)] space-y-2 text-xs text-[var(--muted-foreground)] leading-relaxed">
+          <ol class="list-decimal list-inside space-y-1">
+            <li>Upload the new interactive worksheet HTML file (for example <code class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">ws-5-fractions.html</code>) to your GitHub repo <code class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">AhmedAUK/fikra-math</code>.</li>
+            <li>Open <code class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">worksheets.js</code> on GitHub and click the pencil icon (Edit).</li>
+            <li>Change a <code class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">"soon"</code> slot to <code class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">"ready"</code> (or paste a new block) with the worksheet title, filename, and question count, then tap <strong>Commit changes</strong>.</li>
+          </ol>
+          <p class="parent-ar-block bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 text-[var(--foreground)] mt-2">
+            <strong>طريقة الإضافة السهلة جداً:</strong><br/>
+            1. ارفع ملف ورقة العمل الجديد (مثل <code>ws-5.html</code>) داخل نفس المستودع <code>AhmedAUK/fikra-math</code>.<br/>
+            2. افتح ملف <code>worksheets.js</code> واضغط علامة القلم (Edit) وغيّر اسم الملف والعنوان وحالة الورقة إلى <code>"ready"</code> ثم احفظ.<br/>
+            3. ستظهر الورقة الجديدة فوراً كبطاقة قابلة للاختيار للطالب في هذه الصفحة الرئيسية!<br/>
+            <em>(أو ببساطة أرسل ملفات الـ PDF هنا وأنا أجهّز لك الملفات جاهزة للرفع مباشرة!)</em>
           </p>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Direct Proportion Card -->
-          <div class="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-base bg-[var(--primary)] text-[var(--primary-foreground)]">↑↑</span>
-                <div>
-                  <h3 class="font-bold text-sm sm:text-base ar-text">تناسب طردي (نفس الاتجاه)</h3>
-                  <div class="text-xs font-semibold text-[var(--primary)] ltr">Direct Proportion</div>
-                </div>
-              </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] math-pill">y ÷ x = k</span>
-            </div>
-            <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed ar-text">
-              كلاهما يرتفعان معاً أو ينخفضان معاً. <strong>الفكرة المبني عليها السؤال:</strong> <span class="text-[var(--primary)] font-semibold">«قيمة الوحدة الواحدة ثابتة»</span> (سعر القلم الواحد، أو المسافة في ساعة واحدة).
-            </p>
-            <div class="text-xs text-[var(--muted-foreground)] ltr bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1">
-              <div><strong>Rule:</strong> Find <strong>1 unit</strong> first (÷), then multiply (×).</div>
-              <div><strong>Double test:</strong> If 1st × 2 → 2nd <strong>× 2</strong> (Double)</div>
-              <div><strong>Examples:</strong> Items &amp; Cost • Distance &amp; Time (fixed speed)</div>
-            </div>
-          </div>
-
-          <!-- Inverse Proportion Card -->
-          <div class="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-base bg-[var(--warning)] text-[var(--primary-foreground)]">↑↓</span>
-                <div>
-                  <h3 class="font-bold text-sm sm:text-base ar-text">تناسب عكسي (عكس الاتجاه)</h3>
-                  <div class="text-xs font-semibold text-[var(--warning)] ltr">Inverse Proportion</div>
-                </div>
-              </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] math-pill">x × y = k</span>
-            </div>
-            <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed ar-text">
-              واحدة تزيد والأخرى تقل! <strong>الفكرة المبني عليها السؤال:</strong> <span class="text-[var(--warning)] font-semibold">«المجموع الكلي ثابت»</span> (نفس الشغل المطلوب، نفس حجم الخزان، أو نفس المسافة).
-            </p>
-            <div class="text-xs text-[var(--muted-foreground)] ltr bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-1">
-              <div><strong>Rule:</strong> Find the <strong>Total</strong> first (×), then divide (÷).</div>
-              <div><strong>Double test:</strong> If 1st × 2 → 2nd <strong>÷ 2</strong> (Half)</div>
-              <div><strong>Examples:</strong> Workers &amp; Days • Taps &amp; Time • Speed &amp; Time (fixed distance)</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Interactive Visual Playground -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold">
-              <span class="ar-text">🎮 المختبر البصري: شاهد الفكرة تتحرك أمامك!</span>
-              <span class="ltr block text-xs text-[var(--muted-foreground)] font-medium">Interactive Lab: Move the slider and watch what stays CONSTANT</span>
-            </h2>
-          </div>
-          <!-- Mode switcher -->
-          <div class="flex items-center gap-1.5 bg-[var(--background)] border border-[var(--border)] rounded-xl p-1 overflow-x-auto no-scrollbar max-w-full">
-            <button type="button" onclick="setLabMode('pens')" id="lab-btn-pens" class="lab-mode-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
-              ✏️ <span class="ar-text">الأقلام (طردي)</span>
-            </button>
-            <button type="button" onclick="setLabMode('workers')" id="lab-btn-workers" class="lab-mode-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
-              👷 <span class="ar-text">العمال (عكسي)</span>
-            </button>
-            <button type="button" onclick="setLabMode('speed')" id="lab-btn-speed" class="lab-mode-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
-              🚗 <span class="ar-text">السرعة (عكسي)</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4 items-stretch">
-          <!-- Controls & Readout -->
-          <div class="lg:col-span-2 bg-[var(--background)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between gap-4">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span id="lab-badge" class="text-xs font-bold px-2.5 py-1 rounded-full"></span>
-                <span id="lab-constant-pill" class="text-xs font-bold math-pill px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)]"></span>
-              </div>
-              <p id="lab-story" class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed"></p>
-
-              <div class="pt-2 space-y-2">
-                <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
-                  <label for="lab-slider" id="lab-slider-label"></label>
-                  <span id="lab-slider-val" class="math-pill font-bold text-[var(--primary)]"></span>
-                </div>
-                <input id="lab-slider" type="range" min="1" max="12" value="5" oninput="updateLab()" class="w-full styled-range accent-[var(--primary)]" />
-                <div class="flex justify-between text-xs text-[var(--muted-foreground)] math-pill">
-                  <span id="lab-min"></span>
-                  <span id="lab-max"></span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Live Equation Readout -->
-            <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3.5 space-y-2">
-              <div class="text-xs text-[var(--muted-foreground)] ar-text" id="lab-eq-title"></div>
-              <div id="lab-eq-result" class="text-lg sm:text-xl font-bold math-pill"></div>
-              <div id="lab-eq-proof" class="text-xs font-medium text-[var(--success)] math-pill"></div>
-            </div>
-          </div>
-
-          <!-- Dynamic Visual Stage -->
-          <div class="lg:col-span-3 bg-[var(--background)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between min-h-[260px]">
-            <div id="lab-visual-stage" class="w-full flex-1 flex flex-col justify-center"></div>
-            <p id="lab-aha-note" class="mt-3 text-xs bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 text-[var(--foreground)]"></p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Call to Action to start solving -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div class="space-y-0.5">
-          <div class="text-sm font-bold ar-text">جاهز تطبق «اختبار السهمين» على أسئلة الورقة الحقيقية؟</div>
-          <div class="text-xs text-[var(--muted-foreground)] ltr">Start with Word Problems (step-by-step) or jump straight into the 24-question Quiz!</div>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" onclick="switchTab('problems')" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold cursor-pointer hover:opacity-90 transition">
-            <span class="ar-text">ابدأ المسائل (9) ←</span>
-          </button>
-          <button type="button" onclick="switchTab('quiz')" class="px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-semibold cursor-pointer hover:border-[var(--primary)] transition">
-            <span class="ar-text">تحدي الورقة (24)</span>
-          </button>
-        </div>
-      </div>
+      </details>
     </section>
 
-    <!-- ========================================== -->
-    <!-- TAB 2: 9 WORD PROBLEMS STEP-BY-STEP        -->
-    <!-- ========================================== -->
-    <section id="tab-problems" class="tab-panel hidden space-y-4 animate-pop">
-      <!-- List View -->
-      <div id="problems-list-view" class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold">
-              <span class="ar-text">حل المسائل الـ9 خطوة بخطوة</span>
-              <span class="ltr inline-block text-xs text-[var(--muted-foreground)] font-medium mr-1">Solve the following questions</span>
-            </h2>
-            <p class="text-xs text-[var(--muted-foreground)] ar-text">اختر أي سؤال لتفهم قصته، تكتشف القاعدة الذهبية، وتجرب سؤالاً مشابهاً بأرقام جديدة!</p>
-          </div>
-          <div class="flex items-center gap-1.5 text-xs">
-            <span class="px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] font-semibold tabular-nums" id="problems-done-badge">0 / 9</span>
-          </div>
-        </div>
-
-        <div id="problems-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-      </div>
-
-      <!-- Detail Guided Solver View -->
-      <div id="problem-detail-view" class="hidden space-y-4">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <button type="button" onclick="closeProblemDetail()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold hover:border-[var(--primary)] cursor-pointer transition">
-            <span>→</span> <span class="ar-text">رجوع لقائمة المسائل</span><span class="ltr hidden en-only-inline">Back to list</span>
-          </button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="navigateProblem(-1)" id="btn-prev-prob" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)] disabled:opacity-40">
-              <span class="ar-text">السابق</span><span class="ltr hidden en-only-inline">Prev</span>
-            </button>
-            <button type="button" onclick="navigateProblem(1)" id="btn-next-prob" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-semibold cursor-pointer hover:border-[var(--primary)] disabled:opacity-40">
-              <span class="ar-text">التالي</span><span class="ltr hidden en-only-inline">Next</span>
-            </button>
-          </div>
-        </div>
-
-        <div id="problem-workspace" class="space-y-4"></div>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 3: OBJECTIVE WORKSHEET QUIZ (24 Qs)    -->
-    <!-- ========================================== -->
-    <section id="tab-quiz" class="tab-panel hidden space-y-4 animate-pop">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold">
-              <span class="ar-text">تحدي ورقة العمل التفاعلي (24 سؤالاً)</span>
-              <span class="ltr inline-block text-xs text-[var(--muted-foreground)] font-medium">Fill Blanks • True/False • MCQ</span>
-            </h2>
-            <p class="text-xs text-[var(--muted-foreground)] ar-text">كل إجابة تُظهر لك «لماذا؟» والفكرة الأساسية التي بُني عليها السؤال.</p>
-          </div>
-          <span id="quiz-score-pill" class="px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-xs font-bold tabular-nums">0 / 24</span>
-        </div>
-
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <button type="button" onclick="setQuizFilter('fill')" id="qtab-fill" class="qtab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition">
-            ✍️ <span class="ar-text">أكمل الفراغ</span> <span class="math-pill opacity-80" id="qcount-fill">(0/10)</span>
-          </button>
-          <button type="button" onclick="setQuizFilter('tf')" id="qtab-tf" class="qtab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition">
-            ⚖️ <span class="ar-text">صح أم خطأ</span> <span class="math-pill opacity-80" id="qcount-tf">(0/6)</span>
-          </button>
-          <button type="button" onclick="setQuizFilter('mcq')" id="qtab-mcq" class="qtab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition">
-            🔘 <span class="ar-text">اختيار من متعدد</span> <span class="math-pill opacity-80" id="qcount-mcq">(0/8)</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="quiz-content" class="space-y-3"></div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- TAB 4: BLUEPRINT & BUILD-YOUR-OWN QUESTION -->
-    <!-- ========================================== -->
-    <section id="tab-builder" class="tab-panel hidden space-y-5 animate-pop">
-      <!-- Decision Flowchart -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold">
-            <span class="ar-text">🗺️ خريطة العقل: كيف تفك أي سؤال تناسب في الامتحان؟</span>
-            <span class="ltr block text-xs text-[var(--muted-foreground)] font-medium">Master Decision Flowchart for Any Exam Question</span>
-          </h2>
-        </div>
-
-        <div class="w-full overflow-x-auto pb-2">
-          <svg viewBox="0 0 760 250" class="w-full min-w-[600px] h-auto" role="img" aria-label="Decision flowchart for direct and inverse proportion">
-            <!-- Arrows -->
-            <defs>
-              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"></path>
-              </marker>
-            </defs>
-            <line x1="380" y1="54" x2="380" y2="82" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr)"></line>
-            <path d="M 270 112 L 185 112 L 185 144" fill="none" stroke="var(--primary)" stroke-width="2.2" marker-end="url(#arr)"></path>
-            <path d="M 490 112 L 575 112 L 575 144" fill="none" stroke="var(--warning)" stroke-width="2.2" marker-end="url(#arr)"></path>
-
-            <!-- Start Node -->
-            <rect x="245" y="10" width="270" height="44" rx="12" fill="var(--background)" stroke="var(--border)" stroke-width="1.5"></rect>
-            <text x="380" y="30" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">اقرأ السؤال واستخرج الكميتين</text>
-            <text x="380" y="46" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Find the 2 quantities (x, y)</text>
-
-            <!-- Decision Node -->
-            <rect x="245" y="86" width="270" height="52" rx="14" fill="var(--card)" stroke="var(--primary)" stroke-width="2"></rect>
-            <text x="380" y="108" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">لو زادت الكمية الأولى... الثانية؟</text>
-            <text x="380" y="126" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">If 1st increases, what happens to 2nd?</text>
-
-            <!-- Labels on branches -->
-            <text x="200" y="104" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">تزيد أيضاً ↑↑</text>
-            <text x="560" y="104" text-anchor="middle" fill="var(--warning)" font-size="12" font-weight="700">تقلّ ↓↑</text>
-
-            <!-- Direct Box -->
-            <rect x="28" y="148" width="314" height="90" rx="14" fill="var(--background)" stroke="var(--primary)" stroke-width="1.8"></rect>
-            <text x="185" y="172" text-anchor="middle" fill="var(--primary)" font-size="14" font-weight="700">تناسب طردي — Direct (y ÷ x = k)</text>
-            <text x="185" y="195" text-anchor="middle" fill="var(--foreground)" font-size="12.5">1) اقسم لإيجاد قيمة 1 وحدة (Unit Value)</text>
-            <text x="185" y="216" text-anchor="middle" fill="var(--foreground)" font-size="12.5">2) اضرب في العدد المطلوب (×)</text>
-            <text x="185" y="232" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Pens/Cost • Books • Apples • Cloth • Distance/Time</text>
-
-            <!-- Inverse Box -->
-            <rect x="418" y="148" width="314" height="90" rx="14" fill="var(--background)" stroke="var(--warning)" stroke-width="1.8"></rect>
-            <text x="575" y="172" text-anchor="middle" fill="var(--warning)" font-size="14" font-weight="700">تناسب عكسي — Inverse (x × y = k)</text>
-            <text x="575" y="195" text-anchor="middle" fill="var(--foreground)" font-size="12.5">1) اضرب لإيجاد المجموع الكلي الثابت (Total)</text>
-            <text x="575" y="216" text-anchor="middle" fill="var(--foreground)" font-size="12.5">2) اقسم على العدد الجديد (÷)</text>
-            <text x="575" y="232" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Workers/Days • Taps/Hours • Speed/Time</text>
-          </svg>
-        </div>
-      </div>
-
-      <!-- Common Student Traps -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-3">
-        <h2 class="text-base sm:text-lg font-bold ar-text">⚠️ 3 أفخاخ يقع فيها الطلاب (انتبه منها!)</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-4 space-y-1.5">
-            <div class="text-xs font-bold text-[var(--error)] ar-text">فخ الضرب في العمال والوقت</div>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed ar-text">
-              إذا 6 عمال ينهون العمل في 10 أيام، بعض الطلاب يقولون 12 عاملاً يأخذون 20 يوماً! <strong>خطأ منطقياً!</strong> عمال أكثر = ينتهي أسرع = 5 أيام فقط.
-            </p>
-          </div>
-          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-4 space-y-1.5">
-            <div class="text-xs font-bold text-[var(--error)] ar-text">خلط المسافة الثابتة مع السرعة الثابتة</div>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed ar-text">
-              <strong>سرعة ثابتة</strong> (مسافة وزمن) = <strong>طردي ↑↑</strong>.<br/>
-              <strong>مسافة ثابتة</strong> (سرعة وزمن) = <strong>عكسي ↑↓</strong> (أسرع = وقت أقل!).
-            </p>
-          </div>
-          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-4 space-y-1.5">
-            <div class="text-xs font-bold text-[var(--error)] ar-text">القفز بدون الثابت (k)</div>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed ar-text">
-              لا تخمن الأرقام! في سؤال (3 دفاتر = 60، كم 6؟)، احسب سعر الدفتر الواحد (20) دائماً ثم اضرب، فستتجنب فخ «100» في صح/خطأ!
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Build Your Own Similar Question Studio -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
-        <div>
-          <h2 class="text-base sm:text-lg font-bold">
-            <span class="ar-text">🧩 اصنع سؤالك بنفسك (لتتقن الفكرة للأبد!)</span>
-            <span class="ltr block text-xs text-[var(--muted-foreground)] font-medium">Question Builder: Create your own exam problem &amp; see its step-by-step solution</span>
-          </h2>
-          <p class="text-xs text-[var(--muted-foreground)] ar-text mt-1">
-            إذا استطعت أن تبني سؤالاً وتغير أرقامه مع الحفاظ على القاعدة، فأنت فهمت المغزى 100%!
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-            <div>
-              <label for="b-template" class="block text-xs font-bold mb-1.5 ar-text">1. اختر نوع القصة (Scenario):</label>
-              <select id="b-template" onchange="renderBuilder()" class="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-3 py-2 text-xs sm:text-sm outline-none focus:border-[var(--primary)]">
-                <option value="pens">Direct • Buying Pens (أقلام وسعر)</option>
-                <option value="distance">Direct • Car Distance at Constant Speed (مسافة وساعات)</option>
-                <option value="workers">Inverse • Workers &amp; Days (عمال وأيام)</option>
-                <option value="taps">Inverse • Taps &amp; Tank Time (صنابير ووقت)</option>
-              </select>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label for="b-a" id="b-lbl-a" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1 truncate"></label>
-                <input id="b-a" type="number" min="1" max="100" value="4" oninput="renderBuilder()" class="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-2.5 py-2 text-sm font-bold text-center math-pill" />
-              </div>
-              <div>
-                <label for="b-unit" id="b-lbl-unit" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1 truncate"></label>
-                <input id="b-unit" type="number" min="1" max="500" value="25" oninput="renderBuilder()" class="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-2.5 py-2 text-sm font-bold text-center math-pill" />
-              </div>
-              <div>
-                <label for="b-c" id="b-lbl-c" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1 truncate"></label>
-                <input id="b-c" type="number" min="1" max="100" value="7" oninput="renderBuilder()" class="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-2.5 py-2 text-sm font-bold text-center math-pill" />
-              </div>
-            </div>
-
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" onclick="randomizeBuilder()" class="px-3.5 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90 transition">
-                🎲 <span class="ar-text">ولّد سؤالاً عشوائياً جديداً</span>
-              </button>
-            </div>
-          </div>
-
-          <div id="builder-output" class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-4 space-y-3 flex flex-col justify-between"></div>
-        </div>
-      </div>
-    </section>
-
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pt-2">
+      Progress is saved automatically on this device • Fikra Math Lab
+    </footer>
   </div>
 
   <script>
-    // =====================================================
-    // DATA: ALL 33 QUESTIONS FROM PRACTICE WORKSHEET – 4
-    // =====================================================
-
-    const WORD_PROBLEMS = [
-      {
-        id: "w1", num: 1, type: "direct",
-        en: "If 5 pens cost Rs. 100, find the cost of 12 pens.",
-        ar: "إذا كان سعر 5 أقلام هو 100 روبية، كم يكون سعر 12 قلماً؟",
-        storyAr: "تخيّل أنك تشتري أقلاماً من المقصف، وكل قلم له نفس السعر. كلما زدت عدد الأقلام، زاد المبلغ الذي تدفعه!",
-        reasonAr: "عدد الأقلام يزيد ↑ ← التكلفة تزيد ↑ (نفس الاتجاه = طردي!).",
-        qty1: "pens", qty2: "Rs.",
-        step2PromptAr: "احسب الثابت الذهبي (سعر القلم الواحد):",
-        step2PromptEn: "Find the cost of 1 pen (unit price):",
-        step2Formula: "100 ÷ 5",
-        k: 20, kUnit: "Rs. per pen",
-        step3PromptAr: "الآن احسب سعر 12 قلماً:",
-        step3PromptEn: "Find the cost of 12 pens:",
-        step3Formula: "12 × 20",
-        answer: 240, answerUnit: "Rs.",
-        hintAr: "اقسم السعر الكلي (100) على عدد الأقلام (5) أولاً لتعرف سعر القلم الواحد، ثم اضرب في 12.",
-        goldenAr: "أي سؤال (كمية + سعر): احسب سعر الحبة الواحدة أولاً (÷)، ثم اضرب في الكمية الجديدة (×).",
-        goldenEn: "Whenever Price per item is fixed: Unit price = Total ÷ Quantity, then New Cost = New Qty × Unit price.",
-        writtenSteps: [
-          "Type: Direct proportion (more pens → more cost).",
-          "Cost of 5 pens = Rs. 100",
-          "Cost of 1 pen = 100 ÷ 5 = Rs. 20",
-          "Cost of 12 pens = 12 × 20 = Rs. 240"
-        ],
-        makeSister: () => {
-          const a = pick([3, 4, 6, 8]);
-          const u = pick([15, 20, 25, 30]);
-          const c = pick([7, 9, 10, 11, 14]);
-          return {
-            en: `If ${a} pens cost Rs. ${a * u}, find the cost of ${c} pens.`,
-            ar: `إذا كان سعر ${a} أقلام هو ${a * u} روبية، فكم سعر ${c} أقلام؟`,
-            kLabel: `1 pen = ${a * u} ÷ ${a} = Rs. ${u}`,
-            ans: c * u, unit: "Rs."
-          };
-        }
-      },
-      {
-        id: "w2", num: 2, type: "direct",
-        en: "If 8 notebooks cost Rs. 240, find the cost of 15 notebooks.",
-        ar: "إذا كان سعر 8 دفاتر هو 240 روبية، كم يكون سعر 15 دفتراً؟",
-        storyAr: "مثل سؤال الأقلام تماماً! أنت تشتري دفاتر متشابهة، فكل دفتر يحمل نفس السعر الثابت.",
-        reasonAr: "عدد الدفاتر يزيد ↑ ← السعر يزيد ↑ (نفس الاتجاه = طردي!).",
-        qty1: "notebooks", qty2: "Rs.",
-        step2PromptAr: "احسب الثابت الذهبي (سعر الدفتر الواحد):",
-        step2PromptEn: "Find the cost of 1 notebook:",
-        step2Formula: "240 ÷ 8",
-        k: 30, kUnit: "Rs. per notebook",
-        step3PromptAr: "الآن احسب سعر 15 دفتراً:",
-        step3PromptEn: "Find the cost of 15 notebooks:",
-        step3Formula: "15 × 30",
-        answer: 450, answerUnit: "Rs.",
-        hintAr: "كم 240 ÷ 8؟ (تذكّر: 24 ÷ 8 = 3، إذن 240 ÷ 8 = 30!). ثم اضرب 15 × 30.",
-        goldenAr: "نفس فكرة السؤال 1 تماماً! الكلمات تغيّرت (دفاتر بدل أقلام)، لكن «المحرك الرياضي» واحد: اعرف الواحد أولاً.",
-        goldenEn: "Same engine as Q1! Only the object changed. Find 1 notebook first (÷), then multiply by 15 (×).",
-        writtenSteps: [
-          "Type: Direct proportion (more notebooks → more cost).",
-          "Cost of 8 notebooks = Rs. 240",
-          "Cost of 1 notebook = 240 ÷ 8 = Rs. 30",
-          "Cost of 15 notebooks = 15 × 30 = Rs. 450"
-        ],
-        makeSister: () => {
-          const a = pick([4, 5, 6, 7]);
-          const u = pick([20, 25, 30, 40]);
-          const c = pick([9, 10, 12, 14]);
-          return {
-            en: `If ${a} notebooks cost Rs. ${a * u}, find the cost of ${c} notebooks.`,
-            ar: `إذا كان سعر ${a} دفاتر هو ${a * u} روبية، فكم سعر ${c} دفاتر؟`,
-            kLabel: `1 notebook = ${a * u} ÷ ${a} = Rs. ${u}`,
-            ans: c * u, unit: "Rs."
-          };
-        }
-      },
-      {
-        id: "w3", num: 3, type: "direct",
-        en: "A car travels 180 km in 3 hours. How far will it travel in 5 hours at the same speed?",
-        ar: "تقطع سيارة 180 كم في 3 ساعات. كم المسافة التي تقطعها في 5 ساعات بنفس السرعة؟",
-        storyAr: "السيارة تمشي بسرعة ثابتة (same speed). كل ساعة تمر تضيف نفس عدد الكيلومترات إلى عدّاد المسافة!",
-        reasonAr: "السرعة ثابتة! وقت القيادة يزيد ↑ ← المسافة تزيد ↑ (طردي!).",
-        qty1: "hours", qty2: "km",
-        step2PromptAr: "احسب الثابت الذهبي (المسافة في ساعة واحدة = السرعة):",
-        step2PromptEn: "Find the distance in 1 hour (speed):",
-        step2Formula: "180 ÷ 3",
-        k: 60, kUnit: "km/h",
-        step3PromptAr: "الآن احسب المسافة في 5 ساعات:",
-        step3PromptEn: "Find the distance in 5 hours:",
-        step3Formula: "5 × 60",
-        answer: 300, answerUnit: "km",
-        hintAr: "بما أن السرعة ثابتة: اقسم 180 ÷ 3 لتعرف كم تمشي في ساعة واحدة (60 كم)، ثم اضرب في 5.",
-        goldenAr: "انتبه للكلمة المفتاحية «at the same speed»: تعني السرعة ثابتة ← المسافة والوقت تناسب طردي!",
-        goldenEn: "Key clue: 'at the same speed' means speed (km/h) is constant → Distance & Time are directly proportional!",
-        writtenSteps: [
-          "Type: Direct proportion (same speed; more time → more distance).",
-          "Distance in 3 hours = 180 km",
-          "Distance in 1 hour (speed) = 180 ÷ 3 = 60 km",
-          "Distance in 5 hours = 5 × 60 = 300 km"
-        ],
-        makeSister: () => {
-          const h1 = pick([2, 3, 4]);
-          const sp = pick([50, 60, 70, 80]);
-          const h2 = h1 + pick([2, 3, 4]);
-          return {
-            en: `A car travels ${h1 * sp} km in ${h1} hours. How far will it travel in ${h2} hours at the same speed?`,
-            ar: `تقطع سيارة ${h1 * sp} كم في ${h1} ساعات. كم تقطع في ${h2} ساعات بنفس السرعة؟`,
-            kLabel: `1 hour = ${h1 * sp} ÷ ${h1} = ${sp} km`,
-            ans: h2 * sp, unit: "km"
-          };
-        }
-      },
-      {
-        id: "w4", num: 4, type: "direct",
-        en: "If 6 kg of apples cost Rs. 900, find the cost of 10 kg.",
-        ar: "إذا كان سعر 6 كجم من التفاح 900 روبية، كم يكون سعر 10 كجم؟",
-        storyAr: "تشتري تفاحاً من السوق بسعر موحّد للكيلو الواحد. كلما زاد الوزن، زادت الفاتورة بنفس النسبة!",
-        reasonAr: "الوزن (kg) يزيد ↑ ← السعر يزيد ↑ (نفس الاتجاه = طردي!).",
-        qty1: "kg", qty2: "Rs.",
-        step2PromptAr: "احسب الثابت الذهبي (سعر الكيلو الواحد):",
-        step2PromptEn: "Find the cost of 1 kg:",
-        step2Formula: "900 ÷ 6",
-        k: 150, kUnit: "Rs. per kg",
-        step3PromptAr: "الآن احسب سعر 10 كجم:",
-        step3PromptEn: "Find the cost of 10 kg:",
-        step3Formula: "10 × 150",
-        answer: 1500, answerUnit: "Rs.",
-        hintAr: "اقسم 900 ÷ 6 = 150 روبية للكيلو الواحد. الضرب في 10 سهل جداً: أضف صفراً!",
-        goldenAr: "أي سؤال أوزان وأسعار (kg + cost): «ثابت السؤال» هو سعر الكيلو الواحد. احسبه أولاً ثم اضرب.",
-        goldenEn: "For weight & cost: find the price per 1 kg first (÷), then multiply by the requested kg (×).",
-        writtenSteps: [
-          "Type: Direct proportion (more kg → more cost).",
-          "Cost of 6 kg = Rs. 900",
-          "Cost of 1 kg = 900 ÷ 6 = Rs. 150",
-          "Cost of 10 kg = 10 × 150 = Rs. 1,500"
-        ],
-        makeSister: () => {
-          const a = pick([3, 4, 5, 6]);
-          const u = pick([120, 150, 200, 250]);
-          const c = pick([7, 8, 9, 12]);
-          return {
-            en: `If ${a} kg of apples cost Rs. ${a * u}, find the cost of ${c} kg.`,
-            ar: `إذا كان سعر ${a} كجم تفاح ${a * u} روبية، فكم سعر ${c} كجم؟`,
-            kLabel: `1 kg = ${a * u} ÷ ${a} = Rs. ${u}`,
-            ans: c * u, unit: "Rs."
-          };
-        }
-      },
-      {
-        id: "w5", num: 5, type: "direct",
-        en: "If 4 metres of cloth cost Rs. 800, find the cost of 9 metres.",
-        ar: "إذا كان سعر 4 أمتار من القماش 800 روبية، كم يكون سعر 9 أمتار؟",
-        storyAr: "عند الخياط، كل متر قماش له نفس السعر. تريد أمتاراً أكثر ← تدفع أكثر!",
-        reasonAr: "طول القماش يزيد ↑ ← السعر يزيد ↑ (نفس الاتجاه = طردي!).",
-        qty1: "metres", qty2: "Rs.",
-        step2PromptAr: "احسب الثابت الذهبي (سعر المتر الواحد):",
-        step2PromptEn: "Find the cost of 1 metre:",
-        step2Formula: "800 ÷ 4",
-        k: 200, kUnit: "Rs. per metre",
-        step3PromptAr: "الآن احسب سعر 9 أمتار:",
-        step3PromptEn: "Find the cost of 9 metres:",
-        step3Formula: "9 × 200",
-        answer: 1800, answerUnit: "Rs.",
-        hintAr: "800 ÷ 4 = 200 روبية للمتر الواحد. والآن 9 × 200 = ؟",
-        goldenAr: "لاحظ أن الأسئلة 1، 2، 3، 4، 5 كلها مبنية على «فكرة واحدة» فقط: اقسم لإيجاد 1 ثم اضرب!",
-        goldenEn: "Notice Q1–Q5 all use the exact same blueprint: Unit Method (divide to find 1, multiply to find many)!",
-        writtenSteps: [
-          "Type: Direct proportion (more cloth → more cost).",
-          "Cost of 4 metres = Rs. 800",
-          "Cost of 1 metre = 800 ÷ 4 = Rs. 200",
-          "Cost of 9 metres = 9 × 200 = Rs. 1,800"
-        ],
-        makeSister: () => {
-          const a = pick([3, 4, 5, 6]);
-          const u = pick([150, 200, 250, 300]);
-          const c = pick([7, 8, 10, 11]);
-          return {
-            en: `If ${a} metres of cloth cost Rs. ${a * u}, find the cost of ${c} metres.`,
-            ar: `إذا كان سعر ${a} أمتار قماش ${a * u} روبية، فكم سعر ${c} أمتار؟`,
-            kLabel: `1 metre = ${a * u} ÷ ${a} = Rs. ${u}`,
-            ans: c * u, unit: "Rs."
-          };
-        }
-      },
-      {
-        id: "w6", num: 6, type: "inverse",
-        en: "8 workers complete a job in 15 days. How many days will 12 workers take?",
-        ar: "يُنهي 8 عمال عملاً في 15 يوماً. كم يوماً سيستغرق 12 عاملاً لإنجاز نفس العمل؟",
-        storyAr: "انتبه! نحن نبني نفس الجدار. لو زاد عدد العمال الذين يساعدون، هل سينتهي الجدار في وقت أقل أم أكثر؟ وقت أقل بالتأكيد!",
-        reasonAr: "عدد العمال يزيد ↑ ← عدد الأيام يقل ↓ (عكس الاتجاه = عكسي!).",
-        qty1: "workers", qty2: "days",
-        step2PromptAr: "احسب الثابت الذهبي (إجمالي «أيام العمل» = الشغل الكلي):",
-        step2PromptEn: "Find total work (worker-days = workers × days):",
-        step2Formula: "8 × 15",
-        k: 120, kUnit: "worker-days",
-        step3PromptAr: "قسّم الشغل الكلي على 12 عاملاً:",
-        step3PromptEn: "Divide total work by 12 workers:",
-        step3Formula: "120 ÷ 12",
-        answer: 10, answerUnit: "days",
-        hintAr: "في التناسب العكسي لا نقسم أولاً! بل نضرب أولاً لنعرف حجم الشغل الكلي (8 × 15 = 120)، ثم نقسم على 12.",
-        goldenAr: "أي سؤال (عمال + أيام لنفس العمل): «حجم العمل الكلي ثابت» = العمال × الأيام. احسبه أولاً ثم اقسم على العدد الجديد!",
-        goldenEn: "Workers & Days on the same job: Total Work = Workers × Days stays constant. Multiply first, then divide!",
-        writtenSteps: [
-          "Type: Inverse proportion (more workers → fewer days).",
-          "Workers₁ × Days₁ = Workers₂ × Days₂",
-          "Total work = 8 × 15 = 120 worker-days",
-          "Days for 12 workers = 120 ÷ 12 = 10 days"
-        ],
-        makeSister: () => {
-          const pairs = [
-            { w1: 6, d1: 20, w2: 12 }, { w1: 4, d1: 18, w2: 9 },
-            { w1: 10, d1: 12, w2: 15 }, { w1: 5, d1: 24, w2: 8 },
-            { w1: 6, d1: 15, w2: 10 }
-          ];
-          const p = pick(pairs);
-          const total = p.w1 * p.d1;
-          return {
-            en: `${p.w1} workers complete a job in ${p.d1} days. How many days will ${p.w2} workers take?`,
-            ar: `يُنهي ${p.w1} عمال عملاً في ${p.d1} يوماً. كم يوماً سيحتاج ${p.w2} عاملاً؟`,
-            kLabel: `Total work = ${p.w1} × ${p.d1} = ${total}`,
-            ans: total / p.w2, unit: "days"
-          };
-        }
-      },
-      {
-        id: "w7", num: 7, type: "inverse",
-        en: "5 taps fill a tank in 8 hours. How long will 10 similar taps take?",
-        ar: "تملأ 5 صنابير خزاناً في 8 ساعات. كم وقتاً تحتاج 10 صنابير متشابهة لملء نفس الخزان؟",
-        storyAr: "حجم الخزان واحد لا يتغير! لما نفتح صنابير أكثر (الضعف: من 5 إلى 10)، الماء يتدفق أسرع فينتهي الملء في نصف الوقت!",
-        reasonAr: "عدد الصنابير يزيد ↑ ← وقت الملء يقل ↓ (عكس الاتجاه = عكسي!).",
-        qty1: "taps", qty2: "hours",
-        step2PromptAr: "احسب الثابت الذهبي (إجمالي «ساعات الصنبور» لملء الخزان):",
-        step2PromptEn: "Find total work (tap-hours = taps × hours):",
-        step2Formula: "5 × 8",
-        k: 40, kUnit: "tap-hours",
-        step3PromptAr: "قسّم الإجمالي على 10 صنابير:",
-        step3PromptEn: "Divide total work by 10 taps:",
-        step3Formula: "40 ÷ 10",
-        answer: 4, answerUnit: "hours",
-        hintAr: "حيلة سريعة: الصنابير تضاعفت (5 ← 10)، إذن الوقت يصبح النصف! وتأكد بالحساب: (5 × 8) ÷ 10.",
-        goldenAr: "الصنابير والعمال وجهان لعملة واحدة: «فريق أكبر ينهي نفس المهمة في وقت أقل» → اضرب أولاً ثم اقسم!",
-        goldenEn: "Taps filling a tank work just like workers doing a job! Constant product: Taps₁ × Time₁ = Taps₂ × Time₂.",
-        writtenSteps: [
-          "Type: Inverse proportion (more taps → less time).",
-          "Taps₁ × Time₁ = Taps₂ × Time₂",
-          "Total work = 5 × 8 = 40 tap-hours",
-          "Time for 10 taps = 40 ÷ 10 = 4 hours"
-        ],
-        makeSister: () => {
-          const pairs = [
-            { t1: 4, h1: 12, t2: 8 }, { t1: 3, h1: 10, t2: 6 },
-            { t1: 6, h1: 10, t2: 12 }, { t1: 4, h1: 9, t2: 6 },
-            { t1: 5, h1: 12, t2: 10 }
-          ];
-          const p = pick(pairs);
-          const total = p.t1 * p.h1;
-          return {
-            en: `${p.t1} taps fill a tank in ${p.h1} hours. How long will ${p.t2} similar taps take?`,
-            ar: `تملأ ${p.t1} صنابير خزاناً في ${p.h1} ساعات. كم تحتاج ${p.t2} صنابير متشابهة؟`,
-            kLabel: `Total = ${p.t1} × ${p.h1} = ${total}`,
-            ans: total / p.t2, unit: "hours"
-          };
-        }
-      },
-      {
-        id: "w8", num: 8, type: "inverse",
-        en: "A car takes 6 hours to cover a journey at 60 km/h. How long will it take at 90 km/h?",
-        ar: "تستغرق سيارة 6 ساعات لقطع رحلة بسرعة 60 كم/س. كم وقتاً ستستغرق إذا مشت بسرعة 90 كم/س؟",
-        storyAr: "قارن هذا السؤال بالسؤال 3! هناك كانت «السرعة» ثابتة. أما هنا فـ«المسافة (الرحلة)» هي الثابتة! إذا زدت سرعتك، تصل أسرع (وقت أقل).",
-        reasonAr: "السرعة تزيد ↑ (من 60 إلى 90) ← الوقت يقل ↓ لنفس المسافة (عكسي!).",
-        qty1: "km/h", qty2: "hours",
-        step2PromptAr: "احسب الثابت الذهبي (المسافة الكلية للرحلة = السرعة × الزمن):",
-        step2PromptEn: "Find total fixed distance (speed × time):",
-        step2Formula: "60 × 6",
-        k: 360, kUnit: "km",
-        step3PromptAr: "قسّم المسافة الكلية على السرعة الجديدة (90):",
-        step3PromptEn: "Divide total distance by new speed (90):",
-        step3Formula: "360 ÷ 90",
-        answer: 4, answerUnit: "hours",
-        hintAr: "المسافة الكلية = 6 × 60 = 360 كم. كم ساعة تحتاج لقطع 360 كم بسرعة 90 كم/س؟",
-        goldenAr: "القانون الخالد للحركة: المسافة = السرعة × الزمن. عندما تكون المسافة ثابتة، فالسرعة والزمن تناسب عكسي دائماً!",
-        goldenEn: "Fixed journey distance = Speed × Time. Because Distance is constant, Speed and Time are inversely proportional!",
-        writtenSteps: [
-          "Type: Inverse proportion (fixed journey; higher speed → less time).",
-          "Total distance = Speed × Time = 60 × 6 = 360 km",
-          "New time = Distance ÷ New speed = 360 ÷ 90 = 4 hours"
-        ],
-        makeSister: () => {
-          const pairs = [
-            { s1: 50, t1: 6, s2: 75 }, { s1: 40, t1: 9, s2: 60 },
-            { s1: 80, t1: 3, s2: 60 }, { s1: 60, t1: 5, s2: 100 },
-            { s1: 45, t1: 4, s2: 90 }
-          ];
-          const p = pick(pairs);
-          const dist = p.s1 * p.t1;
-          return {
-            en: `A car takes ${p.t1} hours to cover a journey at ${p.s1} km/h. How long will it take at ${p.s2} km/h?`,
-            ar: `تستغرق سيارة ${p.t1} ساعات بسرعة ${p.s1} كم/س. كم تستغرق بسرعة ${p.s2} كم/س؟`,
-            kLabel: `Distance = ${p.s1} × ${p.t1} = ${dist} km`,
-            ans: dist / p.s2, unit: "hours"
-          };
-        }
-      },
-      {
-        id: "w9", num: 9, type: "inverse",
-        en: "15 workers complete a job in 20 days. How many workers are needed to complete it in 12 days?",
-        ar: "يُنهي 15 عاملاً عملاً في 20 يوماً. كم عاملاً نحتاج لإنهاء نفس العمل في 12 يوماً؟",
-        storyAr: "هذه المرة المطلوب هو «عدد العمال»! نريد أن نُنهي العمل في وقت أقصر (12 يوماً بدل 20)، لذا سنحتاج عمالاً أكثر من 15!",
-        reasonAr: "الوقت المطلوب يقل ↓ (من 20 إلى 12) ← نحتاج عمالاً أكثر ↑ (عكسي!).",
-        qty1: "workers", qty2: "days",
-        step2PromptAr: "احسب الثابت الذهبي (الشغل الكلي = العمال × الأيام):",
-        step2PromptEn: "Find total work (workers × days):",
-        step2Formula: "15 × 20",
-        k: 300, kUnit: "worker-days",
-        step3PromptAr: "قسّم الشغل الكلي على 12 يوماً لنعرف عدد العمال:",
-        step3PromptEn: "Divide total work by 12 days to find workers needed:",
-        step3Formula: "300 ÷ 12",
-        answer: 25, answerUnit: "workers",
-        hintAr: "الشغل الكلي = 15 × 20 = 300. الآن اقسم 300 ÷ 12 (تأكد: هل الناتج أكبر من 15؟ نعم!).",
-        goldenAr: "جمال القانون (x₁ × y₁ = x₂ × y₂) أنه يعمل سواء كان المجهول هو الأيام أو العمال! فقط احسب الضرب أولاً ثم اقسم على المعلوم.",
-        goldenEn: "The constant product x₁·y₁ = x₂·y₂ works whether you solve for days OR workers! Multiply known pair, then divide.",
-        writtenSteps: [
-          "Type: Inverse proportion (fewer days → more workers needed).",
-          "Workers₁ × Days₁ = Workers₂ × Days₂",
-          "Total work = 15 × 20 = 300 worker-days",
-          "Workers needed for 12 days = 300 ÷ 12 = 25 workers"
-        ],
-        makeSister: () => {
-          const pairs = [
-            { w1: 10, d1: 18, d2: 12 }, { w1: 12, d1: 15, d2: 9 },
-            { w1: 8, d1: 25, d2: 10 }, { w1: 20, d1: 9, d2: 15 },
-            { w1: 12, d1: 20, d2: 16 }
-          ];
-          const p = pick(pairs);
-          const total = p.w1 * p.d1;
-          return {
-            en: `${p.w1} workers complete a job in ${p.d1} days. How many workers are needed to complete it in ${p.d2} days?`,
-            ar: `يُنهي ${p.w1} عمال عملاً في ${p.d1} يوماً. كم عاملاً نحتاج لإنهائه في ${p.d2} يوماً؟`,
-            kLabel: `Total work = ${p.w1} × ${p.d1} = ${total}`,
-            ans: total / p.d2, unit: "workers"
-          };
-        }
-      }
-    ];
-
-    const FILL_BANK = ["increases", "decreases", "constant", "inverse", "80", "fewer", "double", "half"];
-
-    const QUIZ_FILL = [
-      { id: "f1", num: 1, en: "In direct proportion, when one quantity increases, the other quantity also __________.", accepted: ["increases", "increase"], display: "increases", ar: "في التناسب الطردي: كلاهما يسيران في نفس الاتجاه (يزيدان معاً ↑↑)." },
-      { id: "f2", num: 2, en: "In inverse proportion, when one quantity increases, the other quantity __________.", accepted: ["decreases", "decrease"], display: "decreases", ar: "في التناسب العكسي: يسيران عكس بعضهما (واحدة تزيد والأخرى تقل ↑↓)." },
-      { id: "f3", num: 3, en: "In direct proportion, the ratio of two corresponding quantities remains __________.", accepted: ["constant", "same", "fixed"], display: "constant", ar: "الفكرة الذهبية للطردي: النسبة (y ÷ x = k) تبقى ثابتة لا تتغير." },
-      { id: "f4", num: 4, en: "In inverse proportion, the product of two quantities remains __________.", accepted: ["constant", "same", "fixed"], display: "constant", ar: "الفكرة الذهبية للعكسي: حاصل الضرب (x × y = k) يبقى ثابتاً دائماً." },
-      { id: "f5", num: 5, en: "The number of workers and time taken to complete a fixed job are in __________ proportion.", accepted: ["inverse", "indirect"], display: "inverse", ar: "عمال أكثر = وقت أقل لإنجاز نفس العمل ← تناسب عكسي." },
-      { id: "f6", num: 6, en: "If 2 pens cost 40 rupees, then 4 pens cost __________ rupees.", accepted: ["80"], display: "80", ar: "الأقلام تضاعفت (2 ← 4)، إذن السعر يتضاعف أيضاً (40 × 2 = 80)." },
-      { id: "f7", num: 7, en: "If 5 workers finish a job in 12 days, more workers will take __________ days.", accepted: ["fewer", "less", "less than 12", "fewer than 12"], display: "fewer", ar: "لأن العمال والوقت تناسب عكسي: عمال أكثر ينجزون العمل في أيام أقل (fewer / less)." },
-      { id: "f8", num: 8, en: "If one quantity becomes double in direct proportion, the other becomes __________.", accepted: ["double", "doubled", "twice"], display: "double", ar: "في الطردي: أي ضرب في 2 على اليمين يقابله ضرب في 2 على اليسار!" },
-      { id: "f9", num: 9, en: "If one quantity becomes double in inverse proportion, the other becomes __________.", accepted: ["half", "halved", "1/2"], display: "half", ar: "في العكسي: الضرب في 2 يقابله القسمة على 2 (النصف = half) ليبقى ناتج الضرب ثابتاً!" },
-      { id: "f10", num: 10, en: "Speed and time are in __________ proportion for a fixed distance.", accepted: ["inverse", "indirect"], display: "inverse", ar: "عندما تكون المسافة ثابتة: كلما أسرعت أكثر، وصلت في وقت أقل ← عكسي." }
-    ];
-
-    const QUIZ_TF = [
-      { id: "t1", num: 1, en: "In direct proportion, both quantities increase or decrease together.", answer: true, ar: "صحيح! هذا هو تعريف التناسب الطردي (نفس الاتجاه: ↑↑ أو ↓↓)." },
-      { id: "t2", num: 2, en: "In inverse proportion, both quantities always increase together.", answer: false, ar: "خطأ! في التناسب العكسي إذا زادت واحدة فإن الأخرى تقلّ (↑↓)." },
-      { id: "t3", num: 3, en: "The cost of goods and their quantity are directly proportional when the price per item is fixed.", answer: true, ar: "صحيح! ثبات سعر الحبة الواحدة هو الشرط الذهبي للتناسب الطردي." },
-      { id: "t4", num: 4, en: "More workers generally take less time to complete the same job.", answer: true, ar: "صحيح! هذا جوهر التناسب العكسي في الحياة اليومية." },
-      { id: "t5", num: 5, en: "If the speed increases, the time taken for a fixed distance decreases.", answer: true, ar: "صحيح! لأن المسافة ثابتة (السرعة × الزمن = ثابت)." },
-      { id: "t6", num: 6, en: "If 3 notebooks cost 60 rupees, 6 notebooks cost 100 rupees.", answer: false, ar: "خطأ! فخ شائع! دفتر واحد = 60 ÷ 3 = 20 روبية ← إذن 6 دفاتر = 120 روبية، وليس 100!" }
-    ];
-
-    const QUIZ_MCQ = [
-      {
-        id: "m1", num: 1,
-        en: "Which is an example of direct proportion?",
-        options: [
-          { key: "a", text: "Speed and time for fixed distance" },
-          { key: "b", text: "Number of items and total cost" },
-          { key: "c", text: "Workers and time" }
-        ],
-        answer: "b",
-        ar: "عدد الأغراض والتكلفة الكلية يزيدان معاً (↑↑)، أما السرعة/الزمن والعمال/الزمن فكلاهما عكسي."
-      },
-      {
-        id: "m2", num: 2,
-        en: "Which is an example of inverse proportion?",
-        options: [
-          { key: "a", text: "Quantity and cost" },
-          { key: "b", text: "Distance and time at constant speed" },
-          { key: "c", text: "Speed and time for fixed distance" }
-        ],
-        answer: "c",
-        ar: "لمسافة ثابتة: سرعة أكبر = وقت أقل (↑↓). انتبه للفرق بينها وبين الخيار (b) حيث السرعة ثابتة!"
-      },
-      {
-        id: "m3", num: 3,
-        en: "If 4 books cost Rs. 200, the cost of 8 books is:",
-        options: [
-          { key: "a", text: "Rs. 300" },
-          { key: "b", text: "Rs. 400" },
-          { key: "c", text: "Rs. 500" }
-        ],
-        answer: "b",
-        ar: "تناسب طردي: الكتب تضاعفت (4 ← 8)، إذن السعر يتضاعف أيضاً (200 × 2 = 400)."
-      },
-      {
-        id: "m4", num: 4,
-        en: "If 6 workers complete a job in 10 days, 12 workers will complete it in:",
-        options: [
-          { key: "a", text: "5 days" },
-          { key: "b", text: "10 days" },
-          { key: "c", text: "20 days" }
-        ],
-        answer: "a",
-        ar: "تناسب عكسي: العمال تضاعفوا (6 ← 12)، إذن الأيام تنقسم للنصف (10 ÷ 2 = 5 أيام)."
-      },
-      {
-        id: "m5", num: 5,
-        en: "If 5 kg of rice costs Rs. 750, 1 kg costs:",
-        options: [
-          { key: "a", text: "Rs. 100" },
-          { key: "b", text: "Rs. 150" },
-          { key: "c", text: "Rs. 200" }
-        ],
-        answer: "b",
-        ar: "هذا هو إيجاد «الثابت الذهبي» (سعر الكيلو الواحد): 750 ÷ 5 = 150 روبية."
-      },
-      {
-        id: "m6", num: 6,
-        en: "If speed is doubled for a fixed distance, time becomes:",
-        options: [
-          { key: "a", text: "Double" },
-          { key: "b", text: "Half" },
-          { key: "c", text: "Triple" }
-        ],
-        answer: "b",
-        ar: "تناسب عكسي: مضاعفة السرعة (×2) تقسم الوقت على 2 (النصف = Half)."
-      },
-      {
-        id: "m7", num: 7,
-        en: "If 3 taps fill a tank in 12 hours, 6 similar taps will fill it in:",
-        options: [
-          { key: "a", text: "6 hours" },
-          { key: "b", text: "12 hours" },
-          { key: "c", text: "24 hours" }
-        ],
-        answer: "a",
-        ar: "تناسب عكسي: الصنابير تضاعفت (3 ← 6)، إذن وقت الملء يصبح النصف (12 ÷ 2 = 6 ساعات)."
-      },
-      {
-        id: "m8", num: 8,
-        en: "In direct proportion, if one quantity is tripled, the other quantity becomes:",
-        options: [
-          { key: "a", text: "Half" },
-          { key: "b", text: "Three times" },
-          { key: "c", text: "One-third" }
-        ],
-        answer: "b",
-        ar: "في الطردي نفس العملية تطبق على الكميتين: الضرب في 3 (tripled) ← تصبح ثلاثة أضعاف (Three times)."
-      }
-    ];
-
-    // =====================================================
-    // STATE & PERSISTENCE
-    // =====================================================
-    const STORE_KEY = "fikra_proportion_lab_v1";
-    const defaultState = {
-      xp: 0,
-      streak: 0,
-      lang: "both", // "both" | "en"
-      sound: true,
-      tab: "concept",
-      quizFilter: "fill",
-      solvedWords: {}, // { w1: true, ... }
-      wordProgress: {}, // { w1: { s1: bool, s2: bool, s3: bool } }
-      quizAnswers: {}, // { f1: { val, ok }, ... }
-      labMode: "pens"
-    };
-
-    let state = loadState();
-    let activeWordId = null;
-    let currentSister = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
-      } catch {
-        return structuredClone(defaultState);
-      }
-    }
-
-    function saveState() {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
-    }
-
-    function pick(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    // Soft Web Audio feedback (zero external files)
-    let audioCtx = null;
-    function playChime(kind) {
-      if (!state.sound) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const now = audioCtx.currentTime;
-        const notes = kind === "win" ? [523.25, 659.25, 783.99] : kind === "step" ? [440, 554.37] : [220, 196];
-        notes.forEach((freq, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = kind === "err" ? "triangle" : "sine";
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.0001, now + i * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.08 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.25);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + i * 0.08);
-          osc.stop(now + i * 0.08 + 0.28);
-        });
-      } catch {}
-    }
-
-    function burstConfetti(targetEl) {
-      const colors = ["var(--primary)", "var(--success)", "var(--warning)", "var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
-      const rect = targetEl ? targetEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 3, width: 0, height: 0 };
-      const ox = rect.left + rect.width / 2;
-      const oy = rect.top + rect.height / 2;
-      for (let i = 0; i < 18; i++) {
-        const dot = document.createElement("span");
-        dot.className = "confetti-piece";
-        dot.style.background = colors[i % colors.length];
-        dot.style.left = `${ox}px`;
-        dot.style.top = `${oy}px`;
-        const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.4;
-        const dist = 55 + Math.random() * 85;
-        dot.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
-        dot.style.setProperty("--dy", `${Math.sin(angle) * dist - 20}px`);
-        dot.style.setProperty("--rot", `${(Math.random() - 0.5) * 360}deg`);
-        document.body.appendChild(dot);
-        setTimeout(() => dot.remove(), 950);
-      }
-    }
-
-    function awardXP(amount, el) {
-      state.xp += amount;
-      state.streak += 1;
-      saveState();
-      updateHeaderStats();
-      playChime("win");
-      if (el) burstConfetti(el);
-    }
-
-    function breakStreak() {
-      state.streak = 0;
-      saveState();
-      updateHeaderStats();
-      playChime("err");
-    }
-
-    // =====================================================
-    // HEADER, LANGUAGE, SOUND & TABS
-    // =====================================================
-    function applyLanguage() {
-      const root = document.documentElement;
-      const label = document.getElementById("lang-label");
-      const enInlines = document.querySelectorAll(".en-only-inline");
-      if (state.lang === "en") {
-        root.classList.add("lang-en-only");
-        root.setAttribute("dir", "ltr");
-        root.setAttribute("lang", "en");
-        label.textContent = "EN Only";
-        enInlines.forEach(el => el.classList.remove("hidden"));
-      } else {
-        root.classList.remove("lang-en-only");
-        root.setAttribute("dir", "rtl");
-        root.setAttribute("lang", "ar");
-        label.textContent = "عربي + EN";
-        enInlines.forEach(el => el.classList.add("hidden"));
-      }
-    }
-
-    function toggleLanguage() {
-      state.lang = state.lang === "both" ? "en" : "both";
-      saveState();
-      try { applyTheme(localStorage.getItem("fikra_theme") || "auto"); } catch { applyTheme("auto"); }
-      applyLanguage();
-      updateHeaderStats();
-      updateLab();
-      if (activeWordId) renderProblemDetail(activeWordId);
-      renderQuiz();
-      renderBuilder();
-    }
-
+    const PARENT_AR_KEY = "fikra_parent_ar";
+    const THEME_KEY = "fikra_theme";
+    let filterMode = "all";
 
     function applyTheme(t) {
       const root = document.documentElement;
@@ -1257,847 +215,157 @@
 
     function toggleTheme() {
       const root = document.documentElement;
-      const currentlyDark = root.classList.contains("dark") || (!root.classList.contains("force-light") && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      const next = currentlyDark ? "light" : "dark";
-      try { localStorage.setItem("fikra_theme", next); } catch {}
+      const isDark = root.classList.contains("dark") || (!root.classList.contains("force-light") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const next = isDark ? "light" : "dark";
+      try { localStorage.setItem(THEME_KEY, next); } catch {}
       applyTheme(next);
     }
 
-    function toggleSound() {
-      state.sound = !state.sound;
-      saveState();
-      document.getElementById("sound-icon").textContent = state.sound ? "🔔" : "🔕";
+    function isParentArOn() {
+      try { return localStorage.getItem(PARENT_AR_KEY) === "1"; } catch { return false; }
     }
 
-    function confirmResetProgress() {
-      if (confirm(state.lang === "en" ? "Reset all progress and XP?" : "هل تريد مسح جميع الإجابات ونقاط الخبرة والبدء من جديد؟")) {
-        state = { ...structuredClone(defaultState), lang: state.lang, sound: state.sound };
-        activeWordId = null;
-        saveState();
-        initUI();
+    function applyParentAr() {
+      const on = isParentArOn();
+      document.body.classList.toggle("show-parent-ar", on);
+      const lbl = document.getElementById("parent-ar-label");
+      const btn = document.getElementById("btn-parent-ar");
+      if (lbl) lbl.textContent = on ? "Parent AR: ON" : "Parent AR: OFF";
+      if (btn) {
+        btn.className = `inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+          on ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]"
+        }`;
       }
     }
 
-    function updateHeaderStats() {
-      const wDone = WORD_PROBLEMS.filter(p => state.solvedWords[p.id]).length;
-      const fDone = QUIZ_FILL.filter(q => state.quizAnswers[q.id]?.ok).length;
-      const tDone = QUIZ_TF.filter(q => state.quizAnswers[q.id]?.ok).length;
-      const mDone = QUIZ_MCQ.filter(q => state.quizAnswers[q.id]?.ok).length;
-      const totalDone = wDone + fDone + tDone + mDone;
-      const totalAll = 33;
-      const pct = Math.round((totalDone / totalAll) * 100);
-
-      document.getElementById("total-done-text").textContent = `${totalDone} / ${totalAll}`;
-      document.getElementById("ring-pct").textContent = `${pct}%`;
-      const circ = 94.25;
-      document.getElementById("progress-ring").style.strokeDashoffset = String(circ - (circ * pct) / 100);
-
-      document.getElementById("xp-value").textContent = String(state.xp);
-      document.getElementById("streak-value").textContent = String(state.streak);
-
-      const rankEl = document.getElementById("rank-value");
-      if (state.lang === "en") {
-        rankEl.textContent = totalDone === 33 ? "Worksheet Master" : state.xp >= 250 ? "Proportion Pro" : state.xp >= 100 ? "Idea Hunter" : "Explorer";
-      } else {
-        rankEl.textContent = totalDone === 33 ? "بطل الورقة الكاملة!" : state.xp >= 250 ? "محترف التناسب" : state.xp >= 100 ? "صياد الأفكار" : "مستكشف مبتدئ";
-      }
-
-      const probBadge = document.getElementById("problems-done-badge");
-      if (probBadge) probBadge.textContent = `${wDone} / 9`;
-      const qPill = document.getElementById("quiz-score-pill");
-      if (qPill) qPill.textContent = `${fDone + tDone + mDone} / 24`;
-
-      const cf = document.getElementById("qcount-fill");
-      const ct = document.getElementById("qcount-tf");
-      const cm = document.getElementById("qcount-mcq");
-      if (cf) cf.textContent = `(${fDone}/10)`;
-      if (ct) ct.textContent = `(${tDone}/6)`;
-      if (cm) cm.textContent = `(${mDone}/8)`;
+    function toggleParentAr() {
+      try { localStorage.setItem(PARENT_AR_KEY, isParentArOn() ? "0" : "1"); } catch {}
+      applyParentAr();
     }
 
-    function switchTab(tab) {
-      state.tab = tab;
-      saveState();
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
-      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+    function getWorksheetProgress(ws) {
+      if (!ws.storageKey || !ws.totalQuestions) return { done: 0, xp: 0 };
+      try {
+        const raw = localStorage.getItem(ws.storageKey);
+        if (!raw) return { done: 0, xp: 0 };
+        const data = JSON.parse(raw);
+        const wDone = Object.values(data.solvedWords || {}).filter(Boolean).length;
+        const qDone = Object.values(data.quizAnswers || {}).filter(a => a && a.ok).length;
+        return { done: wDone + qDone, xp: Number(data.xp || 0) };
+      } catch {
+        return { done: 0, xp: 0 };
+      }
+    }
 
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = `tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer shrink-0 ${
-          active
-            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] shadow-sm"
-            : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
+    function setFilter(mode) {
+      filterMode = mode;
+      document.querySelectorAll(".flt-btn").forEach(b => {
+        const active = b.id === `flt-${mode}`;
+        b.className = `flt-btn px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer transition ${
+          active ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
         }`;
       });
-
-      if (tab === "problems" && !activeWordId) {
-        renderProblemsGrid();
-      } else if (tab === "quiz") {
-        renderQuiz();
-      } else if (tab === "builder") {
-        renderBuilder();
-      } else if (tab === "concept") {
-        updateLab();
-      }
+      renderGrid();
     }
 
-    // =====================================================
-    // TAB 1: INTERACTIVE VISUAL LAB
-    // =====================================================
-    function setLabMode(mode) {
-      state.labMode = mode;
-      saveState();
-      document.querySelectorAll(".lab-mode-btn").forEach(btn => {
-        const active = btn.id === `lab-btn-${mode}`;
-        btn.className = `lab-mode-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${
-          active
-            ? "bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] shadow-sm"
-            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent"
-        }`;
-      });
+    function renderGrid() {
+      const list = Array.isArray(window.FIKRA_WORKSHEETS) ? window.FIKRA_WORKSHEETS : [];
+      let readyCount = 0, totalDone = 0, totalQs = 0, totalXP = 0;
 
-      const slider = document.getElementById("lab-slider");
-      if (mode === "pens") {
-        slider.min = 1; slider.max = 12; slider.step = 1; slider.value = 5;
-      } else if (mode === "workers") {
-        slider.min = 2; slider.max = 12; slider.step = 1; slider.value = 8;
-      } else {
-        slider.min = 30; slider.max = 120; slider.step = 10; slider.value = 60;
-      }
-      updateLab();
-    }
-
-    function updateLab() {
-      const mode = state.labMode || "pens";
-      const val = Number(document.getElementById("lab-slider").value);
-      const badge = document.getElementById("lab-badge");
-      const kPill = document.getElementById("lab-constant-pill");
-      const story = document.getElementById("lab-story");
-      const label = document.getElementById("lab-slider-label");
-      const sval = document.getElementById("lab-slider-val");
-      const eqTitle = document.getElementById("lab-eq-title");
-      const eqRes = document.getElementById("lab-eq-result");
-      const eqProof = document.getElementById("lab-eq-proof");
-      const stage = document.getElementById("lab-visual-stage");
-      const aha = document.getElementById("lab-aha-note");
-
-      document.getElementById("lab-min").textContent = document.getElementById("lab-slider").min;
-      document.getElementById("lab-max").textContent = document.getElementById("lab-slider").max;
-
-      if (mode === "pens") {
-        const unit = 20;
-        const total = val * unit;
-        badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]";
-        badge.textContent = state.lang === "en" ? "Direct ↑↑" : "طردي ↑↑ Direct";
-        kPill.textContent = "k = Rs. 20 / pen";
-        story.innerHTML = state.lang === "en"
-          ? "Each pen costs <strong>Rs. 20</strong>. Drag to buy more pens and watch the total cost rise at the exact same rate."
-          : "سعر القلم الواحد ثابت <strong>(20 روبية)</strong>. حرّك المؤشر ولاحظ كيف يزيد السعر الكلي مع كل قلم، لكن <strong>النسبة تبقى ثابتة</strong>!";
-        label.textContent = state.lang === "en" ? "Number of Pens:" : "عدد الأقلام:";
-        sval.textContent = `${val} pens`;
-        eqTitle.textContent = state.lang === "en" ? "Total Cost:" : "التكلفة الكلية:";
-        eqRes.textContent = `${val} × 20 = Rs. ${total}`;
-        eqProof.textContent = `Check ratio: ${total} ÷ ${val} = 20 (Always constant!)`;
-
-        // Build clean SVG line chart showing straight line through (0,0)
-        const maxX = 12, maxY = 240;
-        const cx = (val / maxX) * 260 + 48;
-        const cy = 165 - (total / maxY) * 135;
-        let dots = "";
-        for (let i = 1; i <= 12; i++) {
-          const px = (i / maxX) * 260 + 48;
-          const py = 165 - ((i * unit) / maxY) * 135;
-          const active = i === val;
-          dots += `<circle cx="${px}" cy="${py}" r="${active ? 7 : 3}" fill="${active ? 'var(--primary)' : 'var(--border)'}" stroke="${active ? 'var(--card)' : 'none'}" stroke-width="2" />`;
+      list.forEach(ws => {
+        if (ws.status === "ready") {
+          readyCount += 1;
+          totalQs += ws.totalQuestions || 0;
+          const p = getWorksheetProgress(ws);
+          totalDone += p.done;
+          totalXP += p.xp;
         }
-        stage.innerHTML = `
-          <div class="space-y-3 w-full">
-            <div class="flex flex-wrap gap-1.5 min-h-[28px] items-center justify-center">
-              ${Array.from({ length: val }).map(() => `<span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold math-pill">✏️ 20</span>`).join("")}
-            </div>
-            <svg viewBox="0 0 340 198" class="w-full h-auto max-h-[205px]" role="img" aria-label="Direct proportion linear graph">
-              <line x1="48" y1="30" x2="48" y2="165" stroke="var(--border)" stroke-width="1.5"/>
-              <line x1="48" y1="165" x2="318" y2="165" stroke="var(--border)" stroke-width="1.5"/>
-              <line x1="48" y1="165" x2="308" y2="30" stroke="var(--primary)" stroke-width="2.5" stroke-dasharray="4 3" opacity="0.45"/>
-              <line x1="48" y1="165" x2="${cx}" y2="${cy}" stroke="var(--primary)" stroke-width="3"/>
-              <line x1="${cx}" y1="165" x2="${cx}" y2="${cy}" stroke="var(--muted-foreground)" stroke-width="1.2" stroke-dasharray="3 3"/>
-              <line x1="48" y1="${cy}" x2="${cx}" y2="${cy}" stroke="var(--muted-foreground)" stroke-width="1.2" stroke-dasharray="3 3"/>
-              ${dots}
-              <text x="42" y="34" text-anchor="end" fill="var(--muted-foreground)" font-size="12">240</text>
-              <text x="42" y="101" text-anchor="end" fill="var(--muted-foreground)" font-size="12">120</text>
-              <text x="42" y="168" text-anchor="end" fill="var(--muted-foreground)" font-size="12">0</text>
-              <text x="178" y="186" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">Pens → (${val} pens = Rs. ${total})</text>
-              <text x="${Math.min(cx, 255)}" y="${Math.max(cy - 12, 18)}" text-anchor="middle" fill="var(--primary)" font-size="12" font-weight="700">(${val}, ${total})</text>
-            </svg>
-          </div>
-        `;
-        aha.innerHTML = state.lang === "en"
-          ? `💡 <strong>Aha!</strong> Direct proportion always forms a <strong>straight line starting at (0, 0)</strong>. If you buy 5 pens = Rs. 100 (Worksheet Q1), just keep sliding to 12 to see Rs. 240!`
-          : `💡 <strong>لحظة فهم!</strong> التناسب الطردي يرسم دائماً <strong>خطاً مستقيماً يمر بالنقطة (0, 0)</strong>. حرّك المؤشر للرقم 5 ثم 12 لترى حل السؤال 1 من ورقة العمل أمام عينك!`;
-      } else if (mode === "workers") {
-        const totalWork = 120; // Matches Worksheet Q6 (8 * 15 = 120)
-        const days = totalWork / val;
-        const daysFmt = Number.isInteger(days) ? days : days.toFixed(1);
-        badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--warning)] text-[var(--primary-foreground)]";
-        badge.textContent = state.lang === "en" ? "Inverse ↑↓" : "عكسي ↑↓ Inverse";
-        kPill.textContent = "k = 120 worker-days";
-        story.innerHTML = state.lang === "en"
-          ? "The job always needs <strong>120 worker-days</strong> of effort (Worksheet Q6!). Watch how adding workers shrinks the days so the rectangle keeps the <strong>exact same area</strong>!"
-          : "العمل ثابت دائماً ويحتاج <strong>120 يوم عمل</strong> (تماماً مثل سؤال 6 في الورقة!). لاحظ أن مساحة المستطيل (العمال × الأيام) تبقى <strong>نفس المساحة</strong> مهما تغيّر شكله!";
-        label.textContent = state.lang === "en" ? "Number of Workers:" : "عدد العمال:";
-        sval.textContent = `${val} workers`;
-        eqTitle.textContent = state.lang === "en" ? "Days Needed:" : "الأيام المطلوبة:";
-        eqRes.textContent = `120 ÷ ${val} = ${daysFmt} days`;
-        eqProof.textContent = `Check product: ${val} × ${daysFmt} = 120 (Always constant!)`;
+      });
 
-        // True constant-area rectangle visual (w * h is mathematically constant!)
-        const areaRectW = val * 21; // 2 -> 42, 12 -> 252
-        const areaRectH = days * 2.05; // 60 -> 123, 10 -> 20.5
-        const rectTop = 148 - areaRectH;
-        stage.innerHTML = `
-          <div class="space-y-3 w-full">
-            <div class="flex flex-wrap gap-1 justify-center min-h-[28px]">
-              ${Array.from({ length: val }).map((_, idx) => `<span class="inline-block text-base worker-bob" style="animation-delay:${idx * 0.08}s" aria-hidden="true">👷</span>`).join("")}
-            </div>
-            <svg viewBox="0 0 340 176" class="w-full h-auto max-h-[188px]" role="img" aria-label="Constant area inverse proportion rectangle">
-              <line x1="44" y1="18" x2="44" y2="148" stroke="var(--border)" stroke-width="1.5"/>
-              <line x1="44" y1="148" x2="314" y2="148" stroke="var(--border)" stroke-width="1.5"/>
-              <rect x="44" y="${rectTop}" width="${areaRectW}" height="${areaRectH}" rx="6" fill="var(--warning)" fill-opacity="0.22" stroke="var(--warning)" stroke-width="2.5"/>
-              ${areaRectH >= 32 && areaRectW >= 84 ? `<text x="${44 + areaRectW / 2}" y="${rectTop + areaRectH / 2 + 4}" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Area = 120</text>` : `<text x="${Math.min(44 + areaRectW + 8, 260)}" y="${rectTop + areaRectH / 2 + 4}" text-anchor="start" fill="var(--foreground)" font-size="12" font-weight="700">Area = 120</text>`}
-              <text x="${44 + areaRectW / 2}" y="166" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">${val} workers</text>
-              <text x="38" y="${Math.max(rectTop + 12, 22)}" text-anchor="end" fill="var(--warning)" font-size="12" font-weight="700">${daysFmt}d</text>
-            </svg>
-          </div>
-        `;
-        aha.innerHTML = state.lang === "en"
-          ? `💡 <strong>Aha!</strong> Slide to <strong>8 workers</strong> (15 days), then to <strong>12 workers</strong> (10 days): different shape, <strong>identical area (120)</strong>!`
-          : `💡 <strong>لحظة فهم!</strong> جرّب <strong>8 عمال</strong> (15 يوماً)، ثم <strong>12 عاملاً</strong> (10 أيام): يتغير شكل المستطيل، لكن <strong>المساحة الداخلية ثابتة = 120</strong> دائماً!`;
-      } else {
-        const dist = 360; // Matches Worksheet Q8 (6 * 60 = 360)
-        const time = dist / val;
-        const timeFmt = Number.isInteger(time) ? time : time.toFixed(1);
-        badge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--warning)] text-[var(--primary-foreground)]";
-        badge.textContent = state.lang === "en" ? "Inverse ↑↓" : "عكسي ↑↓ Inverse";
-        kPill.textContent = "k = 360 km (fixed)";
-        story.innerHTML = state.lang === "en"
-          ? "The journey is fixed at <strong>360 km</strong> (Worksheet Q8!). Drive faster and watch the arrival time drop dramatically!"
-          : "الرحلة ثابتة بطول <strong>360 كم</strong> (تماماً مثل سؤال 8 في الورقة!). زِد السرعة وشاهد وقت الوصول ينخفض!";
-        label.textContent = state.lang === "en" ? "Car Speed:" : "سرعة السيارة:";
-        sval.textContent = `${val} km/h`;
-        eqTitle.textContent = state.lang === "en" ? "Journey Time:" : "زمن الرحلة:";
-        eqRes.textContent = `360 ÷ ${val} = ${timeFmt} hours`;
-        eqProof.textContent = `Check distance: ${val} × ${timeFmt} = 360 km (Always fixed!)`;
+      document.getElementById("stat-ready").textContent = String(readyCount);
+      document.getElementById("stat-solved").textContent = `${totalDone} / ${totalQs}`;
+      document.getElementById("stat-xp").textContent = String(totalXP);
 
-        const barPct = Math.min(100, (time / 12) * 100);
-        const speedPct = Math.min(100, (val / 120) * 100);
-        stage.innerHTML = `
-          <div class="space-y-4 w-full px-2">
-            <div class="space-y-1">
-              <div class="flex justify-between text-xs font-semibold">
-                <span class="ar-text">🚀 السرعة (Speed)</span>
-                <span class="math-pill text-[var(--primary)]">${val} km/h</span>
-              </div>
-              <div class="h-4 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
-                <div class="h-full rounded-full bg-[var(--primary)] transition-all duration-300" style="width:${speedPct}%"></div>
-              </div>
-            </div>
-            <div class="space-y-1">
-              <div class="flex justify-between text-xs font-semibold">
-                <span class="ar-text">⏱️ الوقت للوصول (Time)</span>
-                <span class="math-pill text-[var(--warning)]">${timeFmt} hours</span>
-              </div>
-              <div class="h-4 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
-                <div class="h-full rounded-full bg-[var(--warning)] transition-all duration-300" style="width:${barPct}%"></div>
-              </div>
-            </div>
-            <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3 flex items-center justify-between text-xs math-pill">
-              <span>Start 🏁</span>
-              <span class="flex-1 mx-3 border-t-2 border-dashed border-[var(--muted-foreground)] text-center pt-1 font-bold">360 km Fixed Road 🚗</span>
-              <span>End 🎯</span>
-            </div>
-          </div>
-        `;
-        aha.innerHTML = state.lang === "en"
-          ? `💡 <strong>Aha!</strong> Speed bar goes UP, Time bar goes DOWN! Compare <strong>60 km/h (6 hrs)</strong> with <strong>120 km/h (3 hrs — exactly half!)</strong>`
-          : `💡 <strong>لحظة فهم!</strong> شريط السرعة يمتلئ لأعلى ↑ بينما شريط الوقت يتقلص لأسفل ↓! قارن <strong>60 كم/س (6 ساعات)</strong> مع <strong>120 كم/س (3 ساعات — النصف تماماً!)</strong>`;
+      const shown = list.filter(ws => filterMode === "all" || ws.status === filterMode);
+      const grid = document.getElementById("ws-grid");
+
+      if (shown.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-[var(--card)] border border-dashed border-[var(--border)] rounded-2xl p-6 text-center text-xs sm:text-sm text-[var(--muted-foreground)]">
+          All uploaded worksheets are live! Upload a new PDF anytime to add more.
+          <div class="parent-ar-block text-center mt-1 text-xs">جميع أوراق العمل الحالية متاحة وجاهزة الآن!</div>
+        </div>`;
+        return;
       }
-    }
 
-    // =====================================================
-    // TAB 2: 9 WORD PROBLEMS (STEP-BY-STEP)
-    // =====================================================
-    function renderProblemsGrid() {
-      document.getElementById("problems-list-view").classList.remove("hidden");
-      document.getElementById("problem-detail-view").classList.add("hidden");
-      const grid = document.getElementById("problems-grid");
-      grid.innerHTML = WORD_PROBLEMS.map(p => {
-        const done = Boolean(state.solvedWords[p.id]);
+      grid.innerHTML = shown.map(ws => {
+        const ready = ws.status === "ready";
+        const p = ready ? getWorksheetProgress(ws) : { done: 0, xp: 0 };
+        const pct = ready && ws.totalQuestions ? Math.min(100, Math.round((p.done / ws.totalQuestions) * 100)) : 0;
+
+        if (ready) {
+          return `
+            <a href="${ws.file}" class="card-lift bg-[var(--card)] border ${pct === 100 ? 'border-[var(--success)]' : 'border-[var(--border)]'} hover:border-[var(--primary)] rounded-2xl p-5 flex flex-col justify-between gap-4 no-underline text-inherit">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="w-11 h-11 rounded-2xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-xl">${ws.icon || "📘"}</span>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">${ws.badge}</span>
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-[var(--muted-foreground)]">${ws.grade} • ${ws.subject}</div>
+                  <h3 class="text-base sm:text-lg font-bold mt-0.5 leading-snug">${ws.title}</h3>
+                  <div class="parent-ar-block text-xs font-semibold text-[var(--primary)] mt-0.5">${ws.titleAr || ""}</div>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${ws.description}</p>
+                <p class="parent-ar-block text-xs text-[var(--foreground)] bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 leading-relaxed">${ws.descriptionAr || ""}</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${(ws.tags || []).map(t => `<span class="text-xs px-2 py-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)] font-medium">${t}</span>`).join("")}
+                </div>
+              </div>
+              <div class="space-y-2 pt-3 border-t border-[var(--border)]">
+                <div class="flex items-center justify-between text-xs font-semibold">
+                  <span class="tabular-nums text-[var(--muted-foreground)]">${p.done} / ${ws.totalQuestions} solved</span>
+                  <span class="tabular-nums ${pct === 100 ? 'text-[var(--success)]' : 'text-[var(--primary)]'}">${pct}%</span>
+                </div>
+                <div class="h-2 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+                  <div class="h-full rounded-full ${pct === 100 ? 'bg-[var(--success)]' : 'bg-[var(--primary)]'} transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs font-bold pt-1 text-[var(--primary)]">
+                  <span>${pct === 100 ? "Review Worksheet" : p.done > 0 ? "Continue Learning" : "Start Worksheet"} →</span>
+                  ${p.xp > 0 ? `<span class="text-[var(--muted-foreground)]">⭐ ${p.xp} XP</span>` : ""}
+                </div>
+              </div>
+            </a>
+          `;
+        }
+
         return `
-          <button type="button" onclick="openProblem('${p.id}')" class="card-hover text-start bg-[var(--card)] border ${done ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 flex flex-col justify-between gap-3 cursor-pointer">
-            <div class="flex items-center justify-between gap-2 w-full">
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] math-pill">Q${p.num}</span>
-              <span class="text-xs font-semibold ${done ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">
-                ${done ? (state.lang === 'en' ? '✓ Solved' : '✓ مكتمل') : (state.lang === 'en' ? 'Start →' : 'ابدأ الحل ←')}
-              </span>
+          <div class="bg-[var(--card)] border border-dashed border-[var(--border)] rounded-2xl p-5 flex flex-col justify-between gap-4 opacity-85">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="w-11 h-11 rounded-2xl bg-[var(--background)] border border-[var(--border)] flex items-center justify-center text-xl">${ws.icon || "📄"}</span>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">Coming Soon</span>
+              </div>
+              <div>
+                <div class="text-xs font-semibold text-[var(--muted-foreground)]">${ws.grade} • ${ws.subject}</div>
+                <h3 class="text-base font-bold mt-0.5 text-[var(--muted-foreground)]">${ws.title}</h3>
+                <div class="parent-ar-block text-xs font-semibold text-[var(--muted-foreground)] mt-0.5">${ws.titleAr || ""}</div>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${ws.description}</p>
+              <p class="parent-ar-block text-xs text-[var(--foreground)] bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 leading-relaxed">${ws.descriptionAr || ""}</p>
             </div>
-            <p class="text-xs sm:text-sm font-medium leading-snug ltr w-full">${p.en}</p>
-            <p class="text-xs text-[var(--muted-foreground)] ar-text w-full">${p.ar}</p>
-          </button>
+            <div class="pt-3 border-t border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)]">
+              Add file in <code class="px-1 py-0.5 rounded bg-[var(--background)] border border-[var(--border)]">worksheets.js</code>
+            </div>
+          </div>
         `;
       }).join("");
-      updateHeaderStats();
     }
 
-    function openProblem(id) {
-      activeWordId = id;
-      currentSister = null;
-      document.getElementById("problems-list-view").classList.add("hidden");
-      document.getElementById("problem-detail-view").classList.remove("hidden");
-      renderProblemDetail(id);
-    }
-
-    function closeProblemDetail() {
-      activeWordId = null;
-      currentSister = null;
-      renderProblemsGrid();
-    }
-
-    function navigateProblem(delta) {
-      const idx = WORD_PROBLEMS.findIndex(p => p.id === activeWordId);
-      const next = idx + delta;
-      if (next >= 0 && next < WORD_PROBLEMS.length) {
-        openProblem(WORD_PROBLEMS[next].id);
-      }
-    }
-
-    function getWP(id) {
-      if (!state.wordProgress[id]) state.wordProgress[id] = { s1: false, s2: false, s3: false, hint: false, showWritten: false };
-      return state.wordProgress[id];
-    }
-
-    function renderProblemDetail(id) {
-      const idx = WORD_PROBLEMS.findIndex(p => p.id === id);
-      const p = WORD_PROBLEMS[idx];
-      const prog = getWP(id);
-      const solved = Boolean(state.solvedWords[id]);
-
-      document.getElementById("btn-prev-prob").disabled = idx === 0;
-      document.getElementById("btn-next-prob").disabled = idx === WORD_PROBLEMS.length - 1;
-
-      const wrap = document.getElementById("problem-workspace");
-      wrap.innerHTML = `
-        <!-- Question Card -->
-        <div class="bg-[var(--card)] border ${solved ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 sm:p-6 space-y-3 animate-pop">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] math-pill">Worksheet Q${p.num} of 9</span>
-            ${prog.s1 ? `<span class="text-xs font-bold px-3 py-1 rounded-full ${p.type === 'direct' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--warning)] text-[var(--primary-foreground)]'}">${p.type === 'direct' ? '↑↑ Direct (طردي)' : '↑↓ Inverse (عكسي)'}</span>` : `<span class="text-xs text-[var(--muted-foreground)] ar-text">اكتشف نوع العلاقة أولاً!</span>`}
-          </div>
-          <p class="text-base sm:text-lg font-bold ltr leading-relaxed">${p.en}</p>
-          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] ar-text">${p.ar}</p>
-          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 text-xs sm:text-sm ar-text leading-relaxed">
-            <strong>🎬 تخيّل القصة:</strong> ${p.storyAr}
-          </div>
-        </div>
-
-        <!-- Step 1: Identify Direct or Inverse -->
-        <div class="bg-[var(--card)] border ${prog.s1 ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 sm:p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${prog.s1 ? 'bg-[var(--success)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)]'}">${prog.s1 ? '✓' : '1'}</span>
-              <span class="ar-text">الخطوة 1: اختبار السهمين — ما نوع التناسب؟</span>
-              <span class="ltr hidden en-only-inline">Step 1: Direct or Inverse proportion?</span>
-            </h3>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button type="button" onclick="checkWordStep1('${p.id}', 'direct', this)" class="px-4 py-3 rounded-xl border text-start transition cursor-pointer ${prog.s1 && p.type === 'direct' ? 'border-[var(--success)] bg-[var(--background)]' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]'}">
-              <div class="font-bold text-sm">↑↑ Direct <span class="ar-text">— طردي (نفس الاتجاه)</span></div>
-              <div class="text-xs text-[var(--muted-foreground)] ltr">Use: Unit value (÷ first, then ×)</div>
-            </button>
-            <button type="button" onclick="checkWordStep1('${p.id}', 'inverse', this)" class="px-4 py-3 rounded-xl border text-start transition cursor-pointer ${prog.s1 && p.type === 'inverse' ? 'border-[var(--success)] bg-[var(--background)]' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--warning)]'}">
-              <div class="font-bold text-sm">↑↓ Inverse <span class="ar-text">— عكسي (عكس الاتجاه)</span></div>
-              <div class="text-xs text-[var(--muted-foreground)] ltr">Use: Total constant (× first, then ÷)</div>
-            </button>
-          </div>
-          <div id="wp-s1-msg" class="text-xs ${prog.s1 ? 'text-[var(--success)]' : 'hidden'} font-medium">
-            ${prog.s1 ? `✅ ${state.lang === 'en' ? (p.type === 'direct' ? 'Correct! Both go in the same direction (Direct).' : 'Correct! One goes up while the other goes down (Inverse).') : p.reasonAr}` : ''}
-          </div>
-        </div>
-
-        <!-- Step 2: Find the Golden Constant (k) -->
-        ${prog.s1 ? `
-        <div class="bg-[var(--card)] border ${prog.s2 ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 sm:p-5 space-y-3 animate-pop">
-          <h3 class="text-sm font-bold flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${prog.s2 ? 'bg-[var(--success)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)]'}">${prog.s2 ? '✓' : '2'}</span>
-            <span class="ar-text">الخطوة 2: استخرج «الثابت الذهبي» (k)</span>
-            <span class="ltr hidden en-only-inline">Step 2: Find the Golden Constant (k)</span>
-          </h3>
-          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-            <span class="ar-text">${p.step2PromptAr}</span>
-            <span class="ltr hidden en-only-inline">${p.step2PromptEn}</span>
-          </p>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-bold math-pill text-sm">${p.step2Formula} =</span>
-            <input id="wp-s2-input" type="number" step="any" placeholder="?" value="${prog.s2 ? p.k : ''}" ${prog.s2 ? 'disabled' : ''} onkeydown="if(event.key==='Enter') checkWordStep2('${p.id}')" class="w-28 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-center font-bold math-pill text-sm outline-none focus:border-[var(--primary)]" />
-            <span class="text-xs text-[var(--muted-foreground)] math-pill">${p.kUnit}</span>
-            ${prog.s2 ? '' : `<button type="button" onclick="checkWordStep2('${p.id}', this)" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer hover:opacity-90">${state.lang === 'en' ? 'Check' : 'تحقق'}</button>`}
-          </div>
-          <div id="wp-s2-msg" class="text-xs ${prog.s2 ? 'text-[var(--success)]' : 'hidden'} font-medium">
-            ${prog.s2 ? `✅ <span class="math-pill">${p.step2Formula} = ${p.k} ${p.kUnit}</span>` : ''}
-          </div>
-        </div>
-        ` : ''}
-
-        <!-- Step 3: Solve Final Answer -->
-        ${prog.s2 ? `
-        <div class="bg-[var(--card)] border ${prog.s3 ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 sm:p-5 space-y-3 animate-pop">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${prog.s3 ? 'bg-[var(--success)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)]'}">${prog.s3 ? '✓' : '3'}</span>
-              <span class="ar-text">الخطوة 3: أوجد الإجابة النهائية!</span>
-              <span class="ltr hidden en-only-inline">Step 3: Compute the final answer!</span>
-            </h3>
-            ${prog.s3 ? '' : `<button type="button" onclick="toggleWordHint('${p.id}')" class="text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer">💡 ${state.lang === 'en' ? 'Need a hint?' : 'تلميح'}</button>`}
-          </div>
-          ${prog.hint ? `<div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 text-xs ar-text">💡 ${p.hintAr}</div>` : ''}
-          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-            <span class="ar-text">${p.step3PromptAr}</span>
-            <span class="ltr hidden en-only-inline">${p.step3PromptEn}</span>
-          </p>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] font-bold math-pill text-sm">${p.step3Formula} =</span>
-            <input id="wp-s3-input" type="number" step="any" placeholder="?" value="${prog.s3 ? p.answer : ''}" ${prog.s3 ? 'disabled' : ''} onkeydown="if(event.key==='Enter') checkWordStep3('${p.id}')" class="w-32 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-center font-bold math-pill text-sm outline-none focus:border-[var(--primary)]" />
-            <span class="text-xs text-[var(--muted-foreground)] math-pill">${p.answerUnit}</span>
-            ${prog.s3 ? '' : `<button type="button" onclick="checkWordStep3('${p.id}', this)" class="px-4 py-2 rounded-xl bg-[var(--success)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer hover:opacity-90">${state.lang === 'en' ? 'Solve!' : 'اعتمد الإجابة!'}</button>`}
-          </div>
-          <div id="wp-s3-msg" class="text-xs ${prog.s3 ? 'text-[var(--success)] font-bold' : 'hidden'}">
-            ${prog.s3 ? `🎉 ${state.lang === 'en' ? 'Awesome! Final Answer:' : 'أحسنت يا بطل! الإجابة النهائية:'} <span class="math-pill">${p.answerUnit === 'Rs.' ? 'Rs. ' + p.answer : p.answer + ' ' + p.answerUnit}</span>` : ''}
-          </div>
-        </div>
-        ` : ''}
-
-        <!-- Golden Rule + Written Exam Solution + Sister Question Generator -->
-        ${prog.s3 ? `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 animate-pop">
-          <!-- Golden Rule -->
-          <div class="bg-[var(--card)] border border-[var(--primary)] rounded-2xl p-4 space-y-2">
-            <div class="text-xs font-bold text-[var(--primary)]">🧠 <span class="ar-text">الفكرة الذهبية التي بُني عليها السؤال</span><span class="ltr hidden en-only-inline">Core Golden Rule</span></div>
-            <p class="text-xs sm:text-sm leading-relaxed ar-text">${p.goldenAr}</p>
-            <p class="text-xs text-[var(--muted-foreground)] ltr">${p.goldenEn}</p>
-          </div>
-
-          <!-- Written Exam Steps -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
-            <div class="text-xs font-bold">📝 <span class="ar-text">ما تكتبه بخط مرتب في ورقة الامتحان</span><span class="ltr hidden en-only-inline">Model Exam Steps</span></div>
-            <ol class="text-xs ltr space-y-1 bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 font-mono">
-              ${p.writtenSteps.map(line => `<li>${line}</li>`).join("")}
-            </ol>
-          </div>
-        </div>
-
-        <!-- Transfer Challenge: Sister Question -->
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3 animate-pop">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-sm font-bold">🚀 <span class="ar-text">جرّب سؤالاً مشابهاً بنفس الفكرة!</span><span class="ltr hidden en-only-inline">Try a Similar Question!</span></div>
-              <div class="text-xs text-[var(--muted-foreground)] ar-text">أثبت لنفسك أنك فهمت القاعدة وليس فقط حفظت رقم الورقة.</div>
-            </div>
-            <button type="button" onclick="spawnSister('${p.id}')" class="px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:border-[var(--primary)] cursor-pointer transition">
-              🎲 <span class="ar-text">${currentSister ? 'أرقام جديدة' : 'أعطني سؤالاً مشابهاً'}</span><span class="ltr hidden en-only-inline">${currentSister ? 'New Numbers' : 'Generate Sister Q'}</span>
-            </button>
-          </div>
-          <div id="sister-box"></div>
-        </div>
-        ` : ''}
-      `;
-
-      if (prog.s3 && currentSister) renderSisterBox();
-    }
-
-    function checkWordStep1(id, choice, btn) {
-      const p = WORD_PROBLEMS.find(x => x.id === id);
-      const prog = getWP(id);
-      const msg = document.getElementById("wp-s1-msg");
-      if (choice === p.type) {
-        if (!prog.s1) {
-          prog.s1 = true;
-          state.xp += 10;
-          playChime("step");
-          saveState();
-          updateHeaderStats();
-        }
-        renderProblemDetail(id);
-      } else {
-        breakStreak();
-        msg.classList.remove("hidden", "text-[var(--success)]");
-        msg.classList.add("text-[var(--error)]");
-        msg.textContent = state.lang === "en"
-          ? "Not quite! Try the Two-Arrow Test again: if the 1st quantity goes UP, does the 2nd go UP (Direct) or DOWN (Inverse)?"
-          : "قرّبت! أعد اختبار السهمين: إذا زادت الكمية الأولى، هل الثانية تزيد أم تقلّ؟ فكر بالقصة الواقعية!";
-      }
-    }
-
-    function checkWordStep2(id, btn) {
-      const p = WORD_PROBLEMS.find(x => x.id === id);
-      const prog = getWP(id);
-      const raw = Number(document.getElementById("wp-s2-input").value);
-      const msg = document.getElementById("wp-s2-msg");
-      if (Math.abs(raw - p.k) < 0.01) {
-        if (!prog.s2) {
-          prog.s2 = true;
-          state.xp += 15;
-          playChime("step");
-          saveState();
-          updateHeaderStats();
-        }
-        renderProblemDetail(id);
-      } else {
-        breakStreak();
-        msg.classList.remove("hidden", "text-[var(--success)]");
-        msg.classList.add("text-[var(--error)]");
-        msg.innerHTML = state.lang === "en"
-          ? `Try again! Calculate <span class="math-pill font-bold">${p.step2Formula}</span> carefully.`
-          : `حاول مرة أخرى! احسب <span class="math-pill font-bold">${p.step2Formula}</span> بهدوء.`;
-      }
-    }
-
-    function checkWordStep3(id, btn) {
-      const p = WORD_PROBLEMS.find(x => x.id === id);
-      const prog = getWP(id);
-      const raw = Number(document.getElementById("wp-s3-input").value);
-      const msg = document.getElementById("wp-s3-msg");
-      if (Math.abs(raw - p.answer) < 0.01) {
-        if (!state.solvedWords[id]) {
-          prog.s3 = true;
-          state.solvedWords[id] = true;
-          awardXP(30, btn || document.getElementById("wp-s3-input"));
-        }
-        renderProblemDetail(id);
-      } else {
-        breakStreak();
-        msg.classList.remove("hidden", "text-[var(--success)]");
-        msg.classList.add("text-[var(--error)]");
-        msg.innerHTML = state.lang === "en"
-          ? `Almost there! Compute <span class="math-pill font-bold">${p.step3Formula}</span>.`
-          : `اقتربت جداً! راجع العملية: <span class="math-pill font-bold">${p.step3Formula}</span>.`;
-      }
-    }
-
-    function toggleWordHint(id) {
-      const prog = getWP(id);
-      prog.hint = !prog.hint;
-      saveState();
-      renderProblemDetail(id);
-    }
-
-    function spawnSister(id) {
-      const p = WORD_PROBLEMS.find(x => x.id === id);
-      currentSister = p.makeSister();
-      renderSisterBox();
-    }
-
-    function renderSisterBox() {
-      const box = document.getElementById("sister-box");
-      if (!box || !currentSister) return;
-      box.innerHTML = `
-        <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-4 space-y-2.5 animate-pop">
-          <p class="text-sm font-bold ltr">${currentSister.en}</p>
-          <p class="text-xs text-[var(--muted-foreground)] ar-text">${currentSister.ar}</p>
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="sister-input" type="number" step="any" placeholder="?" onkeydown="if(event.key==='Enter') checkSister()" class="w-28 px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-center font-bold math-pill text-sm" />
-            <span class="text-xs text-[var(--muted-foreground)] math-pill">${currentSister.unit}</span>
-            <button type="button" onclick="checkSister(this)" class="px-3.5 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer">${state.lang === 'en' ? 'Check' : 'تحقق'}</button>
-          </div>
-          <div id="sister-msg" class="text-xs font-medium"></div>
-        </div>
-      `;
-    }
-
-    function checkSister(btn) {
-      const val = Number(document.getElementById("sister-input").value);
-      const msg = document.getElementById("sister-msg");
-      if (Math.abs(val - currentSister.ans) < 0.01) {
-        awardXP(20, btn);
-        msg.className = "text-xs font-bold text-[var(--success)]";
-        msg.innerHTML = `🌟 ${state.lang === 'en' ? 'Nailed it! You truly understand the rule!' : 'رائع! لقد أتقنت الفكرة فعلاً!'} <span class="math-pill">(${currentSister.kLabel} → ${currentSister.ans} ${currentSister.unit})</span>`;
-      } else {
-        breakStreak();
-        msg.className = "text-xs font-medium text-[var(--error)]";
-        msg.innerHTML = `${state.lang === 'en' ? 'Hint:' : 'تلميح:'} <span class="math-pill font-bold">${currentSister.kLabel}</span>`;
-      }
-    }
-
-    // =====================================================
-    // TAB 3: OBJECTIVE QUIZ (24 QUESTIONS)
-    // =====================================================
-    function setQuizFilter(f) {
-      state.quizFilter = f;
-      saveState();
-      renderQuiz();
-    }
-
-    function renderQuiz() {
-      const f = state.quizFilter || "fill";
-      document.querySelectorAll(".qtab-btn").forEach(btn => {
-        const active = btn.id === `qtab-${f}`;
-        btn.className = `qtab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition ${
-          active
-            ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
-            : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"
-        }`;
-      });
-
-      const container = document.getElementById("quiz-content");
-      if (f === "fill") {
-        container.innerHTML = `
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-2">
-            <div class="text-xs font-bold text-[var(--muted-foreground)] ar-text">بنك الكلمات المساعد (اضغط على الكلمة لوضعها في الفراغ النشط):</div>
-            <div class="flex flex-wrap gap-1.5 ltr">
-              ${FILL_BANK.map(w => `<button type="button" onclick="insertWordBank('${w}')" class="px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-xs font-semibold hover:border-[var(--primary)] hover:text-[var(--primary)] transition cursor-pointer">${w}</button>`).join("")}
-            </div>
-          </div>
-          ${QUIZ_FILL.map(q => {
-            const ans = state.quizAnswers[q.id];
-            const ok = ans?.ok;
-            return `
-              <div class="bg-[var(--card)] border ${ok ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                  <p class="text-xs sm:text-sm font-semibold ltr leading-relaxed"><span class="text-[var(--muted-foreground)] mr-1">${q.num}.</span> ${q.en}</p>
-                  ${ok ? `<span class="text-xs font-bold text-[var(--success)] shrink-0">✓</span>` : ''}
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <input id="inp-${q.id}" type="text" dir="ltr" value="${ans?.val || ''}" ${ok ? 'disabled' : ''} onfocus="lastFillId='${q.id}'" placeholder="type answer..." onkeydown="if(event.key==='Enter') checkFill('${q.id}')" class="flex-1 min-w-[140px] max-w-[220px] px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-semibold outline-none focus:border-[var(--primary)]" />
-                  ${ok ? '' : `<button type="button" onclick="checkFill('${q.id}', this)" class="px-3.5 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer">${state.lang === 'en' ? 'Check' : 'تحقق'}</button>`}
-                  ${ok ? '' : `<button type="button" onclick="revealFill('${q.id}')" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">${state.lang === 'en' ? 'Show' : 'إظهار'}</button>`}
-                </div>
-                ${ans ? `<div class="text-xs rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 ${ok ? 'text-[var(--success)]' : 'text-[var(--error)]'} font-medium">
-                  ${ok ? `✅ <strong>${q.display}</strong> — ` : `❌ `}<span class="ar-text text-[var(--foreground)]">${q.ar}</span>${state.lang === 'en' ? ` Answer: <strong>${q.display}</strong>` : ''}
-                </div>` : ''}
-              </div>
-            `;
-          }).join("")}
-        `;
-      } else if (f === "tf") {
-        container.innerHTML = QUIZ_TF.map(q => {
-          const ans = state.quizAnswers[q.id];
-          const ok = ans?.ok;
-          return `
-            <div class="bg-[var(--card)] border ${ok ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 space-y-3">
-              <p class="text-xs sm:text-sm font-semibold ltr leading-relaxed"><span class="text-[var(--muted-foreground)] mr-1">${q.num}.</span> ${q.en}</p>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="checkTF('${q.id}', true, this)" class="px-4 py-2 rounded-xl border text-xs font-bold cursor-pointer transition ${ans && ans.val === true ? (ok ? 'bg-[var(--success)] text-[var(--primary-foreground)] border-[var(--success)]' : 'bg-[var(--error)] text-[var(--primary-foreground)] border-[var(--error)]') : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]'}">
-                  ✓ True <span class="ar-text">(صح)</span>
-                </button>
-                <button type="button" onclick="checkTF('${q.id}', false, this)" class="px-4 py-2 rounded-xl border text-xs font-bold cursor-pointer transition ${ans && ans.val === false ? (ok ? 'bg-[var(--success)] text-[var(--primary-foreground)] border-[var(--success)]' : 'bg-[var(--error)] text-[var(--primary-foreground)] border-[var(--error)]') : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]'}">
-                  ✗ False <span class="ar-text">(خطأ)</span>
-                </button>
-              </div>
-              ${ans ? `<div class="text-xs rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 ${ok ? 'text-[var(--success)]' : 'text-[var(--error)]'} font-medium">
-                ${ok ? '✅' : '❌'} <span class="text-[var(--foreground)] ar-text">${q.ar}</span>
-                ${state.lang === 'en' ? ` Correct answer: <strong>${q.answer ? 'True' : 'False'}</strong>.` : ''}
-              </div>` : ''}
-            </div>
-          `;
-        }).join("");
-      } else {
-        container.innerHTML = QUIZ_MCQ.map(q => {
-          const ans = state.quizAnswers[q.id];
-          const ok = ans?.ok;
-          return `
-            <div class="bg-[var(--card)] border ${ok ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 space-y-3">
-              <p class="text-xs sm:text-sm font-semibold ltr leading-relaxed"><span class="text-[var(--muted-foreground)] mr-1">${q.num}.</span> ${q.en}</p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 ltr">
-                ${q.options.map(opt => {
-                  const chosen = ans && ans.val === opt.key;
-                  const rightOpt = opt.key === q.answer;
-                  let cls = "bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]";
-                  if (chosen && ok) cls = "bg-[var(--success)] text-[var(--primary-foreground)] border-[var(--success)]";
-                  else if (chosen && !ok) cls = "bg-[var(--error)] text-[var(--primary-foreground)] border-[var(--error)]";
-                  else if (ok && rightOpt) cls = "border-[var(--success)] bg-[var(--background)]";
-                  return `
-                    <button type="button" onclick="checkMCQ('${q.id}', '${opt.key}', this)" class="text-left px-3 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition ${cls}">
-                      <span class="font-bold uppercase">${opt.key})</span> ${opt.text}
-                    </button>
-                  `;
-                }).join("")}
-              </div>
-              ${ans ? `<div class="text-xs rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 ${ok ? 'text-[var(--success)]' : 'text-[var(--error)]'} font-medium">
-                ${ok ? '✅' : '❌'} <span class="text-[var(--foreground)] ar-text">${q.ar}</span>
-                ${state.lang === 'en' ? ` Correct option: <strong>${q.answer})</strong>` : ''}
-              </div>` : ''}
-            </div>
-          `;
-        }).join("");
-      }
-      updateHeaderStats();
-    }
-
-    let lastFillId = null;
-
-    function insertWordBank(word) {
-      let target = lastFillId ? document.getElementById(`inp-${lastFillId}`) : null;
-      if (!target || target.disabled) {
-        const nextQ = QUIZ_FILL.find(q => !state.quizAnswers[q.id]?.ok);
-        if (nextQ) {
-          target = document.getElementById(`inp-${nextQ.id}`);
-          lastFillId = nextQ.id;
-        }
-      }
-      if (target && !target.disabled) {
-        target.value = word;
-        target.focus();
-      }
-    }
-
-    function checkFill(id, btn) {
-      const q = QUIZ_FILL.find(x => x.id === id);
-      const val = (document.getElementById(`inp-${id}`).value || "").trim().toLowerCase();
-      if (!val) return;
-      const ok = q.accepted.includes(val);
-      const alreadyOk = state.quizAnswers[id]?.ok;
-      state.quizAnswers[id] = { val, ok };
-      if (ok && !alreadyOk) awardXP(10, btn);
-      else if (!ok) breakStreak();
-      saveState();
-      renderQuiz();
-    }
-
-    function revealFill(id) {
-      const q = QUIZ_FILL.find(x => x.id === id);
-      state.quizAnswers[id] = { val: q.display, ok: false };
-      saveState();
-      renderQuiz();
-    }
-
-    function checkTF(id, choice, btn) {
-      const q = QUIZ_TF.find(x => x.id === id);
-      const ok = choice === q.answer;
-      const alreadyOk = state.quizAnswers[id]?.ok;
-      if (alreadyOk) return;
-      state.quizAnswers[id] = { val: choice, ok };
-      if (ok) awardXP(10, btn);
-      else breakStreak();
-      saveState();
-      renderQuiz();
-    }
-
-    function checkMCQ(id, key, btn) {
-      const q = QUIZ_MCQ.find(x => x.id === id);
-      const ok = key === q.answer;
-      const alreadyOk = state.quizAnswers[id]?.ok;
-      if (alreadyOk) return;
-      state.quizAnswers[id] = { val: key, ok };
-      if (ok) awardXP(12, btn);
-      else breakStreak();
-      saveState();
-      renderQuiz();
-    }
-
-    // =====================================================
-    // TAB 4: QUESTION BUILDER
-    // =====================================================
-    function renderBuilder() {
-      const tpl = document.getElementById("b-template").value;
-      const lblA = document.getElementById("b-lbl-a");
-      const lblU = document.getElementById("b-lbl-unit");
-      const lblC = document.getElementById("b-lbl-c");
-
-      const a = Math.max(1, Number(document.getElementById("b-a").value) || 4);
-      const u = Math.max(1, Number(document.getElementById("b-unit").value) || 20);
-      const c = Math.max(1, Number(document.getElementById("b-c").value) || 7);
-
-      const out = document.getElementById("builder-output");
-      let qEn = "", qAr = "", badge = "", stepsHtml = "", isDirect = true;
-
-      if (tpl === "pens") {
-        lblA.textContent = "Pens 1"; lblU.textContent = "Price / pen"; lblC.textContent = "Find cost of";
-        const total1 = a * u, ans = c * u;
-        qEn = `If ${a} pens cost Rs. ${total1}, find the cost of ${c} pens.`;
-        qAr = `إذا كان سعر ${a} أقلام ${total1} روبية، فكم سعر ${c} أقلام؟`;
-        badge = "↑↑ Direct (y ÷ x = k)";
-        stepsHtml = `<div>1) 1 pen = ${total1} ÷ ${a} = Rs. ${u}</div><div>2) ${c} pens = ${c} × ${u} = <strong>Rs. ${ans}</strong></div>`;
-      } else if (tpl === "distance") {
-        lblA.textContent = "Hours 1"; lblU.textContent = "Speed (km/h)"; lblC.textContent = "Hours 2";
-        const d1 = a * u, ans = c * u;
-        qEn = `A car travels ${d1} km in ${a} hours. How far will it travel in ${c} hours at the same speed?`;
-        qAr = `تقطع سيارة ${d1} كم في ${a} ساعات. كم تقطع في ${c} ساعات بنفس السرعة؟`;
-        badge = "↑↑ Direct (y ÷ x = k)";
-        stepsHtml = `<div>1) 1 hour = ${d1} ÷ ${a} = ${u} km</div><div>2) ${c} hours = ${c} × ${u} = <strong>${ans} km</strong></div>`;
-      } else if (tpl === "workers") {
-        isDirect = false;
-        lblA.textContent = "Workers 1"; lblU.textContent = "Days 1"; lblC.textContent = "Workers 2";
-        const work = a * u;
-        const ans = work / c;
-        const ansStr = Number.isInteger(ans) ? ans : ans.toFixed(2);
-        qEn = `${a} workers complete a job in ${u} days. How many days will ${c} workers take?`;
-        qAr = `يُنهي ${a} عمال عملاً في ${u} يوماً. كم يوماً يحتاج ${c} عمال؟`;
-        badge = "↑↓ Inverse (x × y = k)";
-        stepsHtml = `<div>1) Total work = ${a} × ${u} = ${work} worker-days</div><div>2) Days = ${work} ÷ ${c} = <strong>${ansStr} days</strong></div>`;
-      } else {
-        isDirect = false;
-        lblA.textContent = "Taps 1"; lblU.textContent = "Hours 1"; lblC.textContent = "Taps 2";
-        const work = a * u;
-        const ans = work / c;
-        const ansStr = Number.isInteger(ans) ? ans : ans.toFixed(2);
-        qEn = `${a} taps fill a tank in ${u} hours. How long will ${c} similar taps take?`;
-        qAr = `تملأ ${a} صنابير خزاناً في ${u} ساعات. كم تحتاج ${c} صنابير؟`;
-        badge = "↑↓ Inverse (x × y = k)";
-        stepsHtml = `<div>1) Total work = ${a} × ${u} = ${work} tap-hours</div><div>2) Time = ${work} ÷ ${c} = <strong>${ansStr} hours</strong></div>`;
-      }
-
-      out.innerHTML = `
-        <div class="space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold ar-text">السؤال الجديد الجاهز:</span>
-            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isDirect ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--warning)] text-[var(--primary-foreground)]'}">${badge}</span>
-          </div>
-          <p class="text-sm font-bold ltr bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">${qEn}</p>
-          <p class="text-xs text-[var(--muted-foreground)] ar-text">${qAr}</p>
-        </div>
-        <div class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3 text-xs font-mono ltr space-y-1">
-          <div class="text-[var(--muted-foreground)] font-sans font-semibold mb-1">Auto-Generated Step-by-Step Solution:</div>
-          ${stepsHtml}
-        </div>
-      `;
-    }
-
-    function randomizeBuilder() {
-      const tpl = document.getElementById("b-template").value;
-      if (tpl === "pens") {
-        document.getElementById("b-a").value = pick([2, 3, 4, 5, 6, 8]);
-        document.getElementById("b-unit").value = pick([10, 15, 20, 25, 30, 40]);
-        document.getElementById("b-c").value = pick([7, 9, 10, 12, 15]);
-      } else if (tpl === "distance") {
-        document.getElementById("b-a").value = pick([2, 3, 4, 5]);
-        document.getElementById("b-unit").value = pick([40, 50, 60, 70, 80, 90]);
-        document.getElementById("b-c").value = pick([5, 6, 7, 8]);
-      } else if (tpl === "workers") {
-        const clean = pick([[6, 10, 12], [8, 15, 12], [4, 18, 9], [10, 12, 15], [5, 24, 10], [6, 20, 8]]);
-        document.getElementById("b-a").value = clean[0];
-        document.getElementById("b-unit").value = clean[1];
-        document.getElementById("b-c").value = clean[2];
-      } else {
-        const clean = pick([[3, 12, 6], [4, 9, 6], [5, 8, 10], [4, 12, 8], [6, 10, 12], [3, 16, 6]]);
-        document.getElementById("b-a").value = clean[0];
-        document.getElementById("b-unit").value = clean[1];
-        document.getElementById("b-c").value = clean[2];
-      }
-      renderBuilder();
-    }
-
-    // =====================================================
-    // INIT
-    // =====================================================
-    function initUI() {
-      try { applyTheme(localStorage.getItem("fikra_theme") || "auto"); } catch { applyTheme("auto"); }
-      document.getElementById("sound-icon").textContent = state.sound ? "🔔" : "🔕";
-      applyLanguage();
-      updateHeaderStats();
-      setLabMode(state.labMode || "pens");
-      switchTab(state.tab || "concept");
-      renderBuilder();
-    }
-
-    window.addEventListener("DOMContentLoaded", initUI);
+    window.addEventListener("DOMContentLoaded", () => {
+      try { applyTheme(localStorage.getItem(THEME_KEY) || "auto"); } catch { applyTheme("auto"); }
+      applyParentAr();
+      setFilter("all");
+    });
   </script>
 </body>
 </html>
