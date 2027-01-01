@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive step-by-step lab for Class 8 Practice Worksheet 2: Algebraic Identities & Factorisation." />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Worksheet 2: Algebraic Identities &amp; Factorisation — Fikra Math Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --app-font: system-ui, -apple-system, "Segoe UI", Roboto, "SF Pro Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
+      --background: #f5f7fb;
+      --card: #ffffff;
+      --border: #dfe5f0;
+      --foreground: #0f172a;
+      --muted-foreground: #52607a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #059669;
+      --chart-3: #d97706;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(.force-light) {
+        --background: #0b1120;
+        --card: #131c31;
+        --border: #26334d;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-1: #60a5fa;
+        --chart-2: #34d399;
+        --chart-3: #fbbf24;
+      }
+    }
+
+    :root.dark {
+      --background: #0b1120;
+      --card: #131c31;
+      --border: #26334d;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #60a5fa;
+      --chart-2: #34d399;
+      --chart-3: #fbbf24;
+    }
+
+    body {
+      font-family: var(--app-font);
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .parent-ar-block { display: none; direction: rtl; text-align: right; }
+    body.show-parent-ar .parent-ar-block { display: block; }
+
+    .math-pill {
+      direction: ltr; unicode-bidi: isolate; display: inline-flex; align-items: center; gap: 0.25rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes popIn { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes confettiFall { 0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.4); opacity: 0; } }
+    .animate-pop { animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .confetti-piece { position: fixed; width: 9px; height: 9px; border-radius: 3px; pointer-events: none; z-index: 9999; animation: confettiFall 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    input[type="range"].styled-range { height: 6px; border-radius: 999px; cursor: pointer; }
+    .card-hover { transition: transform 0.18s ease, border-color 0.18s ease; }
+    .card-hover:hover { transform: translateY(-2px); }
+    .ring-circle { transition: stroke-dashoffset 0.5s ease; transform: rotate(-90deg); transform-origin: 50% 50%; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div id="app" class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-16 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <a href="index.html" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:border-[var(--primary)] transition shrink-0 no-underline text-inherit">← <span class="hidden sm:inline">All Worksheets</span></a>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-xl font-bold tracking-tight truncate">Identities &amp; Factorisation</h1>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">Hawally Pakistan English School • Class 8 • Practice Worksheet – 2</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="toggleTheme()" class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm hover:border-[var(--primary)] transition cursor-pointer" title="Toggle theme"><span id="theme-icon">🌙</span></button>
+          <button type="button" onclick="toggleSound()" class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm hover:border-[var(--primary)] transition cursor-pointer" title="Toggle sound"><span id="sound-icon">🔔</span></button>
+          <button id="btn-parent-ar" type="button" onclick="toggleParentAr()" class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold hover:border-[var(--primary)] transition cursor-pointer"><span>👨‍🏫</span><span id="parent-ar-label">Parent AR</span></button>
+          <button type="button" onclick="confirmReset()" class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] hover:border-[var(--error)] transition cursor-pointer" title="Reset progress">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3 pt-3 border-t border-[var(--border)]">
+        <div class="flex items-center gap-2.5 bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2">
+          <div class="relative w-9 h-9 shrink-0">
+            <svg width="36" height="36" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" stroke-width="3.5"></circle>
+              <circle id="progress-ring" class="ring-circle" cx="18" cy="18" r="15" fill="none" stroke="var(--success)" stroke-width="3.5" stroke-dasharray="94.25" stroke-dashoffset="94.25" stroke-linecap="round"></circle>
+            </svg>
+            <span id="ring-pct" class="absolute inset-0 flex items-center justify-center text-xs font-bold tabular-nums">0%</span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs text-[var(--muted-foreground)]">Progress</div>
+            <div class="text-xs font-bold tabular-nums" id="total-done-text">0 / 42</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2">
+          <span class="text-lg">⭐</span>
+          <div><div class="text-xs text-[var(--muted-foreground)]">XP Points</div><div class="text-sm font-bold tabular-nums" id="xp-value">0</div></div>
+        </div>
+        <div class="flex items-center gap-2 bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2">
+          <span class="text-lg">🔥</span>
+          <div><div class="text-xs text-[var(--muted-foreground)]">Streak</div><div class="text-sm font-bold tabular-nums" id="streak-value">0</div></div>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 bg-[var(--background)] border border-[var(--border)] rounded-xl px-3 py-2">
+          <span class="text-lg">🏆</span>
+          <div class="min-w-0"><div class="text-xs text-[var(--muted-foreground)]">Rank</div><div class="text-xs font-bold truncate" id="rank-value">Explorer</div></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist">
+      <button type="button" data-tab="concept" onclick="switchTab('concept')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer shrink-0">💡 Pattern Power &amp; Lab</button>
+      <button type="button" data-tab="problems" onclick="switchTab('problems')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer shrink-0">🧭 Expand, Factorise &amp; Eval (10)</button>
+      <button type="button" data-tab="quiz" onclick="switchTab('quiz')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer shrink-0">🎯 Quiz &amp; Match Game (32)</button>
+      <button type="button" data-tab="builder" onclick="switchTab('builder')" class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer shrink-0">🧩 Flowchart &amp; Shortcuts</button>
+    </nav>
+
+    <!-- TAB 1: CONCEPT & MENTAL MATH LAB -->
+    <section id="tab-concept" class="tab-panel space-y-5 animate-pop">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold">One Super Secret: Identities Work Both Ways!</h2>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+            Read an identity <strong>left → right</strong> to <strong>Expand</strong>. Read the exact same identity <strong>right → left</strong> to <strong>Factorise</strong>!
+          </p>
+          <p class="parent-ar-block text-xs bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5 mt-2">
+            <strong>لولي الأمر:</strong> نفس المتطابقات الـ 3 تعمل في اتجاهين: من اليسار لليمين = فك أقواس (Expand)، ومن اليمين لليسار = تحليل (Factorise).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2">
+            <div class="text-xs font-bold text-[var(--primary)]">Pattern 1 • Plus Square</div>
+            <div class="text-sm font-bold math-pill">(a + b)² ⇄ a² + 2ab + b²</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Spot 3 terms, all <strong>+</strong>, both ends perfect squares!</div>
+          </div>
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2">
+            <div class="text-xs font-bold text-[var(--warning)]">Pattern 2 • Minus Square</div>
+            <div class="text-sm font-bold math-pill">(a − b)² ⇄ a² − 2ab + b²</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Spot 3 terms, middle <strong>−</strong>, last term <strong>+</strong>!</div>
+          </div>
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2">
+            <div class="text-xs font-bold text-[var(--success)]">Pattern 3 • Diff of Squares</div>
+            <div class="text-sm font-bold math-pill">(a + b)(a − b) ⇄ a² − b²</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Spot 2 perfect squares separated by a <strong>−</strong> sign!</div>
+          </div>
+        </div>
+
+        <!-- Power & Degree Quick Rules -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 space-y-1">
+            <div class="font-bold">⚡ Exponent Rule (Multiplying)</div>
+            <div class="math-pill font-bold text-[var(--primary)]">xᵃ × xᵇ = xᵃ⁺ᵇ</div>
+            <div class="text-[var(--muted-foreground)]">Example: x⁴ × x³ = x⁴⁺³ = <strong>x⁷</strong> (add powers, don't multiply!).</div>
+          </div>
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 space-y-1">
+            <div class="font-bold">📏 Degree of a Term (with 2 letters)</div>
+            <div class="math-pill font-bold text-[var(--success)]">6x³y² → 3 + 2 = 5</div>
+            <div class="text-[var(--muted-foreground)]">ADD all variable powers in that term! (Remember <code>y</code> = <code>y¹</code>).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mental Math Magic Lab -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">🎮 Mental Math Magic Lab: Calculate Huge Numbers in Your Head!</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">No long multiplication needed — identities turn hard products into 3-second mental math!</p>
+          </div>
+          <div class="flex gap-1.5 bg-[var(--background)] border border-[var(--border)] rounded-xl p-1">
+            <button type="button" id="mm-btn-sq" onclick="setMMMode('sq')" class="mm-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">(100 + k)²</button>
+            <button type="button" id="mm-btn-diff" onclick="setMMMode('diff')" class="mm-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">(50−d)(50+d)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+            <div class="flex justify-between text-xs font-semibold">
+              <label for="mm-slider" id="mm-label"></label>
+              <span id="mm-val" class="math-pill font-bold text-[var(--primary)]"></span>
+            </div>
+            <input id="mm-slider" type="range" min="1" max="9" value="2" oninput="updateMMLab()" class="w-full styled-range accent-[var(--primary)]" />
+            <p id="mm-story" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+            <p id="mm-story-ar" class="parent-ar-block text-xs bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5"></p>
+          </div>
+          <div id="mm-output" class="bg-[var(--background)] border border-[var(--border)] rounded-2xl p-4 space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-sm font-bold">Ready to beat all 42 questions in Worksheet 2?</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Try the 10 step-by-step identity problems or play the Tap-to-Match game inside Quiz!</div>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <button type="button" onclick="switchTab('problems')" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-semibold cursor-pointer hover:opacity-90">Step-by-Step (10) →</button>
+          <button type="button" onclick="switchTab('quiz')" class="px-4 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-semibold cursor-pointer hover:border-[var(--primary)]">Quiz &amp; Match (32)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 10 STEP-BY-STEP PROBLEMS -->
+    <section id="tab-problems" class="tab-panel hidden space-y-4 animate-pop">
+      <div id="problems-list-view" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Expand, Factorise &amp; Evaluate (10 Problems)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">4 Expand • 4 Factorise • 2 Mental-Math Evaluate — step by step!</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-xs font-semibold tabular-nums" id="problems-done-badge">0 / 10</span>
+        </div>
+        <div id="problems-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div id="problem-detail-view" class="hidden space-y-4">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <button type="button" onclick="closeProblemDetail()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm font-semibold hover:border-[var(--primary)] cursor-pointer transition">← Back to list</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="navigateProblem(-1)" id="btn-prev-prob" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-semibold cursor-pointer disabled:opacity-40">Prev</button>
+            <button type="button" onclick="navigateProblem(1)" id="btn-next-prob" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-semibold cursor-pointer disabled:opacity-40">Next</button>
+          </div>
+        </div>
+        <div id="problem-workspace" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: QUIZ + TAP-TO-MATCH GAME (32 ITEMS) -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-4 animate-pop">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold">Worksheet Quiz &amp; Match Game (32 Questions)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Includes Fill Blanks, True/False, MCQ, and an interactive Tap-to-Match Column A ↔ B game!</p>
+          </div>
+          <span id="quiz-score-pill" class="px-3 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-xs font-bold tabular-nums">0 / 32</span>
+        </div>
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button type="button" onclick="setQuizFilter('fill')" id="qtab-fill" class="qtab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition">✍️ Fill <span class="math-pill opacity-80" id="qcount-fill">(0/13)</span></button>
+          <button type="button" onclick="setQuizFilter('tf')" id="qtab-tf" class="qtab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition">⚖️ True/False <span class="math-pill opacity-80" id="qcount-tf">(0/9)</span></button>
+          <button type="button" onclick="setQuizFilter('mcq')" id="qtab-mcq" class="qtab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition">🔘 MCQ <span class="math-pill opacity-80" id="qcount-mcq">(0/5)</span></button>
+          <button type="button" onclick="setQuizFilter('match')" id="qtab-match" class="qtab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition">🔗 Match <span class="math-pill opacity-80" id="qcount-match">(0/5)</span></button>
+        </div>
+      </div>
+      <div id="quiz-content" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 4: FLOWCHART & BONUS SHORTCUT -->
+    <section id="tab-builder" class="tab-panel hidden space-y-5 animate-pop">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold">🗺️ Which Identity Should I Use? (Decision Flowchart)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Count the terms and check the middle sign — you'll pick the right identity in 2 seconds!</p>
+        </div>
+        <div class="w-full overflow-x-auto pb-2">
+          <svg viewBox="0 0 760 236" class="w-full min-w-[580px] h-auto" role="img" aria-label="Decision flowchart for algebraic factorisation">
+            <defs><marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)"></path></marker></defs>
+            <line x1="380" y1="52" x2="380" y2="82" stroke="var(--muted-foreground)" stroke-width="2" marker-end="url(#arr2)"/>
+            <path d="M 245 108 L 150 108 L 150 144" fill="none" stroke="var(--success)" stroke-width="2.2" marker-end="url(#arr2)"/>
+            <path d="M 515 108 L 610 108 L 610 144" fill="none" stroke="var(--primary)" stroke-width="2.2" marker-end="url(#arr2)"/>
+            <path d="M 380 134 L 380 144" fill="none" stroke="var(--warning)" stroke-width="2.2" marker-end="url(#arr2)"/>
+
+            <rect x="225" y="8" width="310" height="44" rx="12" fill="var(--background)" stroke="var(--border)" stroke-width="1.5"/>
+            <text x="380" y="34" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">Count the terms to Factorise</text>
+
+            <rect x="235" y="82" width="290" height="50" rx="14" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="380" y="111" text-anchor="middle" fill="var(--foreground)" font-size="13" font-weight="700">2 Terms or 3 Terms?</text>
+
+            <rect x="20" y="148" width="240" height="78" rx="14" fill="var(--background)" stroke="var(--success)" stroke-width="1.8"/>
+            <text x="140" y="172" text-anchor="middle" fill="var(--success)" font-size="13" font-weight="700">2 Terms with (−)</text>
+            <text x="140" y="193" text-anchor="middle" fill="var(--foreground)" font-size="12">a² − b² = (a + b)(a − b)</text>
+            <text x="140" y="212" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">e.g. 4a² − 25, 9p² − 16q²</text>
+
+            <rect x="270" y="148" width="220" height="78" rx="14" fill="var(--background)" stroke="var(--warning)" stroke-width="1.8"/>
+            <text x="380" y="172" text-anchor="middle" fill="var(--warning)" font-size="13" font-weight="700">3 Terms (middle −)</text>
+            <text x="380" y="193" text-anchor="middle" fill="var(--foreground)" font-size="12">a² − 2ab + b² = (a − b)²</text>
+            <text x="380" y="212" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">e.g. y² − 14y + 49</text>
+
+            <rect x="500" y="148" width="240" height="78" rx="14" fill="var(--background)" stroke="var(--primary)" stroke-width="1.8"/>
+            <text x="620" y="172" text-anchor="middle" fill="var(--primary)" font-size="13" font-weight="700">3 Terms (all +)</text>
+            <text x="620" y="193" text-anchor="middle" fill="var(--foreground)" font-size="12">a² + 2ab + b² = (a + b)²</text>
+            <text x="620" y="212" text-anchor="middle" fill="var(--muted-foreground)" font-size="12">e.g. x² + 12x + 36</text>
+          </svg>
+        </div>
+        <p class="parent-ar-block text-xs bg-[var(--background)] border border-[var(--border)] rounded-xl p-3">
+          عدّ الحدود أولاً: حدّان مع علامة (−) ← فرق بين مربعين. 3 حدود مع (+) ← مربع مجموع. 3 حدود مع (−) في الوسط ← مربع فرق!
+        </p>
+      </div>
+
+      <!-- Secret Bonus Identity -->
+      <div class="bg-[var(--card)] border border-[var(--primary)] rounded-2xl p-4 sm:p-6 space-y-2">
+        <div class="text-xs font-bold text-[var(--primary)]">⭐ Bonus Identity from Fill Q11!</div>
+        <div class="text-lg font-bold math-pill">(m + n)² − (m − n)² = 4mn</div>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Why? Expand both: <code>(m² + 2mn + n²) − (m² − 2mn + n²)</code>. The <code>m²</code> and <code>n²</code> cancel out, leaving <code>2mn + 2mn = <strong>4mn</strong></code>!
+        </p>
+        <p class="parent-ar-block text-xs pt-1 border-t border-[var(--border)] mt-1">
+          عند طرح المربعين تُحذف m² و n² ويبقى 2mn − (−2mn) = <strong>4mn</strong>!
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const TOOLS = [
+      { key: "plus", label: "(a + b)² Expand" },
+      { key: "minus", label: "(a − b)² Expand" },
+      { key: "diff", label: "(a+b)(a−b) ⇄ a²−b²" },
+      { key: "pst_p", label: "Factor: (a + b)²" },
+      { key: "pst_m", label: "Factor: (a − b)²" }
+    ];
+
+    const PROBLEMS = [
+      {
+        id: "p1", num: 1, cat: "Expand", title: "(2x + 5)²", tool: "plus",
+        storyEn: "Identify A = 2x and B = 5. Square BOTH the 2 and the x in (2x)² → 4x²!",
+        storyAr: "ضع A = 2x و B = 5، ولا تنسَ تربيع الرقم 2 أيضاً.",
+        step2Prompt: "Calculate the middle term 2(2x)(5):",
+        step2Opts: ["20x", "10x", "20x²", "40x"], step2Ans: "20x",
+        answerDisplay: "4x² + 20x + 25", accepted: ["4x²+20x+25", "4x^2+20x+25"],
+        hintEn: "(2x)² = 4x², 2(2x)(5) = 20x, 5² = 25.", hintAr: "4x² + 20x + 25.",
+        goldenEn: "Always compute A² + 2AB + B² with parentheses around A and B so coefficients get squared too.",
+        goldenAr: "ربّع المعامل والحرف معاً داخل أقواس.",
+        steps: ["(2x + 5)²", "= (2x)² + 2(2x)(5) + 5²", "= 4x² + 20x + 25"],
+        sister: () => { const a=pick([2,3,4]), b=pick([3,5,7]); return { q: `Expand: (${a}x + ${b})²`, ans: `${a*a}x^2+${2*a*b}x+${b*b}` }; }
+      },
+      {
+        id: "p2", num: 2, cat: "Expand", title: "(3a − 4)²", tool: "minus",
+        storyEn: "Minus square! Only the middle term (−2AB) is negative; the last term (+4² = +16) stays positive.",
+        storyAr: "مربع فرق: الأوسط سالب فقط والأخير +16 موجب.",
+        step2Prompt: "What are (3a)², −2(3a)(4), and 4²?",
+        step2Opts: ["9a², −24a, +16", "3a², −24a, +16", "9a², −12a, +16", "9a², −24a, −16"], step2Ans: "9a², −24a, +16",
+        answerDisplay: "9a² − 24a + 16", accepted: ["9a²-24a+16", "9a^2-24a+16"],
+        hintEn: "9a² − 24a + 16.", hintAr: "9a² − 24a + 16.",
+        goldenEn: "Multiply 2 × 3 × 4 = 24 for the middle term, then place a minus sign in front.",
+        goldenAr: "2 × 3 × 4 = 24 مع إشارة سالبة في الوسط.",
+        steps: ["(3a − 4)²", "= (3a)² − 2(3a)(4) + 4²", "= 9a² − 24a + 16"],
+        sister: () => { const a=pick([2,4,5]), b=pick([3,5]); return { q: `Expand: (${a}a − ${b})²`, ans: `${a*a}a^2-${2*a*b}a+${b*b}` }; }
+      },
+      {
+        id: "p3", num: 3, cat: "Expand", title: "(2m + 3n)(2m − 3n)", tool: "diff",
+        storyEn: "Same two terms, one with (+) and one with (−)! The middle terms cancel completely.",
+        storyAr: "نفس الحدين بإشارة + و − ← يختفي الوسط ويبقى مربع الأول ناقص مربع الثاني.",
+        step2Prompt: "Which formula applies directly?",
+        step2Opts: ["(2m)² − (3n)²", "(2m)² + (3n)²", "(2m − 3n)²", "4m² − 12mn + 9n²"], step2Ans: "(2m)² − (3n)²",
+        answerDisplay: "4m² − 9n²", accepted: ["4m²-9n²", "4m^2-9n^2"],
+        hintEn: "(2m)² = 4m² and (3n)² = 9n² → subtract!", hintAr: "4m² − 9n².",
+        goldenEn: "(A + B)(A − B) = A² − B² — always a minus between the two squares!",
+        goldenAr: "الإشارة بين المربعين سالبة دائماً.",
+        steps: ["(2m + 3n)(2m − 3n)", "= (2m)² − (3n)²", "= 4m² − 9n²"],
+        sister: () => { const a=pick([3,4,5]), b=pick([2,7]); return { q: `Expand: (${a}m + ${b}n)(${a}m − ${b}n)`, ans: `${a*a}m^2-${b*b}n^2` }; }
+      },
+      {
+        id: "p4", num: 4, cat: "Expand", title: "(x − 2)(x + 2)", tool: "diff",
+        storyEn: "Notice the order is swapped (− first, + second), and multiplication doesn't care about order!",
+        storyAr: "نفس الفرق بين مربعين حتى لو جاءت (−) قبل (+).",
+        step2Prompt: "Compute x² − 2²:",
+        step2Opts: ["x² − 4", "x² + 4", "x² − 2", "x² − 4x + 4"], step2Ans: "x² − 4",
+        answerDisplay: "x² − 4", accepted: ["x²-4", "x^2-4"],
+        hintEn: "Square x and square 2, then put minus between them.", hintAr: "x² − 4.",
+        goldenEn: "(a − b)(a + b) equals (a + b)(a − b) = a² − b².",
+        goldenAr: "الترتيب لا يغيّر الناتج: الناتج دائماً a² − b².",
+        steps: ["(x − 2)(x + 2)", "= x² − 2²", "= x² − 4"],
+        sister: () => { const b=pick([3,5,6,7,8]); return { q: `Expand: (x − ${b})(x + ${b})`, ans: `x^2-${b*b}` }; }
+      },
+      {
+        id: "p5", num: 5, cat: "Factorise", title: "x² + 12x + 36", tool: "pst_p",
+        storyEn: "3 terms, all (+), ends are x² and 6². Check middle: 2(x)(6) = 12x ✓!",
+        storyAr: "3 حدود كلها موجبة: جذر x² هو x وجذر 36 هو 6.",
+        step2Prompt: "Check 2 × x × 6:",
+        step2Opts: ["12x ✓ (Exact match!)", "6x", "36x", "18x"], step2Ans: "12x ✓ (Exact match!)",
+        answerDisplay: "(x + 6)²", accepted: ["(x+6)²", "(x+6)^2", "(x+6)(x+6)"],
+        hintEn: "Pack into a single squared bracket: (x + 6)².", hintAr: "(x + 6)².",
+        goldenEn: "If both ends are perfect squares and the middle is +2ab → (a + b)².",
+        goldenAr: "تحقق من الأوسط 2ab ثم ضعه في قوس مربع واحد.",
+        steps: ["x² + 12x + 36", "= x² + 2(x)(6) + 6²", "= (x + 6)²"],
+        sister: () => { const b=pick([3,4,5,7,8]); return { q: `Factorise: x² + ${2*b}x + ${b*b}`, ans: `(x+${b})^2` }; }
+      },
+      {
+        id: "p6", num: 6, cat: "Factorise", title: "4a² − 25", tool: "diff",
+        storyEn: "2 terms separated by (−). Rewrite each as a square: (2a)² − 5²!",
+        storyAr: "حدّان بينهما ناقص: (2a)² − 5².",
+        step2Prompt: "What are A and B in A² − B²?",
+        step2Opts: ["A = 2a, B = 5", "A = 4a, B = 5", "A = 2a, B = 25", "A = 4a, B = 25"], step2Ans: "A = 2a, B = 5",
+        answerDisplay: "(2a + 5)(2a − 5)", accepted: ["(2a+5)(2a-5)", "(2a-5)(2a+5)"],
+        hintEn: "Write (2a + 5)(2a − 5).", hintAr: "(2a + 5)(2a − 5).",
+        goldenEn: "Take the square root of BOTH the number and the letter: √(4a²) = 2a, √25 = 5.",
+        goldenAr: "خذ الجذر التربيعي للرقم والحرف معاً.",
+        steps: ["4a² − 25 = (2a)² − 5²", "Use A² − B² = (A + B)(A − B)", "= (2a + 5)(2a − 5)"],
+        sister: () => { const a=pick([2,3,5]), b=pick([3,7,9]); return { q: `Factorise: ${a*a}a² − ${b*b}`, ans: `(${a}a+${b})(${a}a-${b})` }; }
+      },
+      {
+        id: "p7", num: 7, cat: "Factorise", title: "y² − 14y + 49", tool: "pst_m",
+        storyEn: "3 terms with a MINUS in the middle! Ends are y² and 7². Check: −2(y)(7) = −14y ✓!",
+        storyAr: "3 حدود مع إشارة (−) في الوسط ← مربع فرق (y − 7)².",
+        step2Prompt: "Which sign goes inside the squared bracket?",
+        step2Opts: ["Minus: (y − 7)²", "Plus: (y + 7)²", "(y + 7)(y − 7)", "(y − 49)²"], step2Ans: "Minus: (y − 7)²",
+        answerDisplay: "(y − 7)²", accepted: ["(y-7)²", "(y-7)^2", "(y-7)(y-7)"],
+        hintEn: "√(y²) = y, √49 = 7, middle sign is minus → (y − 7)².", hintAr: "(y − 7)².",
+        goldenEn: "The middle term's sign tells you whether the bracket is (a + b)² or (a − b)²!",
+        goldenAr: "إشارة الحد الأوسط تحدد الإشارة داخل القوس المربع.",
+        steps: ["y² − 14y + 49", "= y² − 2(y)(7) + 7²", "= (y − 7)²"],
+        sister: () => { const b=pick([3,4,5,6,8,9]); return { q: `Factorise: y² − ${2*b}y + ${b*b}`, ans: `(y-${b})^2` }; }
+      },
+      {
+        id: "p8", num: 8, cat: "Factorise", title: "9p² − 16q²", tool: "diff",
+        storyEn: "Two perfect squares with a minus! √(9p²) = 3p and √(16q²) = 4q.",
+        storyAr: "جذر 9p² هو 3p، وجذر 16q² هو 4q.",
+        step2Prompt: "Rewrite as A² − B²:",
+        step2Opts: ["(3p)² − (4q)²", "(9p)² − (16q)²", "(3p − 4q)²", "(3p)² + (4q)²"], step2Ans: "(3p)² − (4q)²",
+        answerDisplay: "(3p + 4q)(3p − 4q)", accepted: ["(3p+4q)(3p-4q)", "(3p-4q)(3p+4q)"],
+        hintEn: "Put (3p + 4q)(3p − 4q).", hintAr: "(3p + 4q)(3p − 4q).",
+        goldenEn: "Spot classic square numbers: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100!",
+        goldenAr: "تعرّف بسرعة على المربعات الكاملة: 4، 9، 16، 25، 36، 49، 64، 81، 100.",
+        steps: ["9p² − 16q² = (3p)² − (4q)²", "= (3p + 4q)(3p − 4q)"],
+        sister: () => { const a=pick([2,4,5]), b=pick([3,5,7]); return { q: `Factorise: ${a*a}p² − ${b*b}q²`, ans: `(${a}p+${b}q)(${a}p-${b}q)` }; }
+      },
+      {
+        id: "p9", num: 9, cat: "Evaluate", title: "102²", tool: "plus",
+        storyEn: "Mental math trick! Split 102 into the super-friendly sum (100 + 2)².",
+        storyAr: "حوّل 102 إلى (100 + 2)² واحسبها في ثوانٍ!",
+        step2Prompt: "Expand (100 + 2)²:",
+        step2Opts: ["10000 + 400 + 4", "10000 + 200 + 4", "10000 + 4", "1000 + 400 + 4"], step2Ans: "10000 + 400 + 4",
+        answerDisplay: "10404", accepted: ["10404"],
+        hintEn: "10000 + 400 + 4 = 10404.", hintAr: "10404.",
+        goldenEn: "For any number just above 100, use (100 + k)² = 10000 + 200k + k²!",
+        goldenAr: "للأعداد القريبة فوق 100: (100 + k)² = 10000 + 200k + k².",
+        steps: ["102² = (100 + 2)²", "= 100² + 2(100)(2) + 2²", "= 10000 + 400 + 4", "= 10404"],
+        sister: () => { const k=pick([1,3,4,5]); return { q: `Evaluate: ${100+k}²`, ans: String((100+k)*(100+k)) }; }
+      },
+      {
+        id: "p10", num: 10, cat: "Evaluate", title: "49 × 51", tool: "diff",
+        storyEn: "Notice 50 sits RIGHT in the middle of 49 and 51! Write (50 − 1)(50 + 1).",
+        storyAr: "العدد 50 في المنتصف تماماً! اكتبها (50 − 1)(50 + 1).",
+        step2Prompt: "Rewrite 49 × 51 using Difference of Squares:",
+        step2Opts: ["(50 − 1)(50 + 1)", "(40 + 9)(50 + 1)", "(50 − 1)²", "(49 + 2)(49)"], step2Ans: "(50 − 1)(50 + 1)",
+        answerDisplay: "2499", accepted: ["2499"],
+        hintEn: "50² − 1² = 2500 − 1 = 2499!", hintAr: "2500 − 1 = 2499.",
+        goldenEn: "Whenever two numbers surround a round number m by ±d, their product is simply m² − d²!",
+        goldenAr: "أي عددين متماثلين حول عدد سهل m يعطيان فوراً m² − d².",
+        steps: ["49 × 51 = (50 − 1)(50 + 1)", "= 50² − 1²", "= 2500 − 1", "= 2499"],
+        sister: () => { const d=pick([2,3,4]); return { q: `Evaluate: ${50-d} × ${50+d}`, ans: String(2500 - d*d) }; }
+      }
+    ];
+
+    const FILL_BANK = ["coefficient", "like", "5", "10p", "x⁷", "4mn", "4", "13", "trinomial", "a²-b²"];
+
+    const QUIZ_FILL = [
+      { id: "f1", num: 1, q: "The numerical factor of a term is called its __________.", acc: ["coefficient"], disp: "coefficient", why: "For example, in 7x, the numerical factor 7 is the coefficient.", ar: "العامل العددي يُسمى coefficient." },
+      { id: "f2", num: 2, q: "The terms 7a²b and −3a²b are __________ terms.", acc: ["like"], disp: "like", why: "Exact same variables and exact same powers (a²b)!", ar: "نفس الحروف والأسس بالضبط ← حدود متشابهة (like)." },
+      { id: "f3", num: 3, q: "The degree of the term 6x³y² is __________.", acc: ["5", "five"], disp: "5", why: "Add the exponents of all variables: 3 + 2 = 5.", ar: "نجمع الأسس: 3 + 2 = 5." },
+      { id: "f4", num: 4, q: "The simplified form of 5p − 3p + 8p is __________.", acc: ["10p"], disp: "10p", why: "5 − 3 + 8 = 10 → 10p.", ar: "5 − 3 + 8 = 10p." },
+      { id: "f5", num: 5, q: "The product of x⁴ and x³ is __________.", acc: ["x⁷", "x^7"], disp: "x⁷", why: "When multiplying same bases, ADD powers: 4 + 3 = 7.", ar: "عند الضرب نجمع الأسس: 4 + 3 = 7." },
+      { id: "f6", num: 6, q: "The expansion of (a + b)² is __________.", acc: ["a²+2ab+b²", "a^2+2ab+b^2"], disp: "a² + 2ab + b²", why: "Identity 1: first² + double product + second².", ar: "المتطابقة الأولى: a² + 2ab + b²." },
+      { id: "f7", num: 7, q: "The expansion of (a − b)² is __________.", acc: ["a²-2ab+b²", "a^2-2ab+b^2"], disp: "a² − 2ab + b²", why: "Identity 2: minus middle term, positive last term.", ar: "المتطابقة الثانية: a² − 2ab + b²." },
+      { id: "f8", num: 8, q: "The product (a + b)(a − b) is __________.", acc: ["a²-b²", "a^2-b^2"], disp: "a² − b²", why: "Identity 3: Difference of squares.", ar: "المتطابقة الثالثة: a² − b²." },
+      { id: "f9", num: 9, q: "The factorized form of x² − 64 is __________.", acc: ["(x+8)(x-8)", "(x-8)(x+8)"], disp: "(x + 8)(x − 8)", why: "64 = 8², so x² − 8² = (x + 8)(x − 8).", ar: "x² − 64 = (x + 8)(x − 8)." },
+      { id: "f10", num: 10, q: "The expression x² + 10x + 25 is a perfect square __________.", acc: ["trinomial"], disp: "trinomial", why: "It has 3 terms and factors cleanly to (x + 5)²!", ar: "لأنه 3 حدود ويساوي (x + 5)² ← trinomial." },
+      { id: "f11", num: 11, q: "The value of (m + n)² − (m − n)² is __________.", acc: ["4mn"], disp: "4mn", why: "(m² + 2mn + n²) − (m² − 2mn + n²) = 4mn.", ar: "تنحذف m² و n² ويبقى 4mn." },
+      { id: "f12", num: 12, q: "The number of terms in 4x² − 3xy + 2y² − 5 is __________.", acc: ["4", "four"], disp: "4", why: "Count pieces separated by +/−: 4x², −3xy, +2y², −5.", ar: "عدد الحدود المفصولة بـ + أو − هو 4." },
+      { id: "f13", num: 13, q: "If x = 3, then the value of 2x² − 5 is __________.", acc: ["13"], disp: "13", why: "Square first (PEMDAS!): 2(3²) − 5 = 2(9) − 5 = 18 − 5 = 13.", ar: "ربّع أولاً: 2(9) − 5 = 13." }
+    ];
+
+    const QUIZ_TF = [
+      { id: "t1", num: 1, q: "The terms 4x² and 4x are like terms.", ans: false, why: "False! Different powers (x² vs x) mean UNLIKE terms.", ar: "خطأ! الأسس مختلفة (x² و x)." },
+      { id: "t2", num: 2, q: "The expression 3a + 5 is a binomial.", ans: true, why: "True! Bi = 2 terms (3a and 5).", ar: "صحيح! حدان = binomial." },
+      { id: "t3", num: 3, q: "The degree of 7x⁴y is 5.", ans: true, why: "True! y has power 1, so 4 + 1 = 5.", ar: "صحيح! 4 + 1 = 5." },
+      { id: "t4", num: 4, q: "(p + q)² = p² + 2pq + q².", ans: true, why: "True! Standard Identity 1.", ar: "صحيح! المتطابقة الأولى." },
+      { id: "t5", num: 5, q: "(p − q)² = p² − 2pq + q².", ans: true, why: "True! Standard Identity 2.", ar: "صحيح! المتطابقة الثانية." },
+      { id: "t6", num: 6, q: "(x + 5)(x − 5) = x² + 25.", ans: false, why: "False! Should be x² − 25 (MINUS, not plus!).", ar: "خطأ! الإشارة ناقص: x² − 25." },
+      { id: "t7", num: 7, q: "The expression a² − 2ab + b² is a perfect square trinomial.", ans: true, why: "True! It equals (a − b)².", ar: "صحيح! يساوي (a − b)²." },
+      { id: "t8", num: 8, q: "The coefficient of xy in −6xy is −6.", ans: true, why: "True! Include the negative sign.", ar: "صحيح! المعامل يشمل السالب (−6)." },
+      { id: "t9", num: 9, q: "Like terms can be combined by adding or subtracting their coefficients.", ans: true, why: "True! Keep the same variables and powers.", ar: "صحيح! نجمع أو نطرح المعاملات فقط." }
+    ];
+
+    const QUIZ_MCQ = [
+      { id: "m1", num: 1, q: "Simplify: 8x − 3x + 6x", opts: [{ k: "a", t: "11x" }, { k: "b", t: "5x" }, { k: "c", t: "17x" }, { k: "d", t: "11x²" }], ans: "a", why: "8 − 3 + 6 = 11 → 11x (power stays 1!).", ar: "8 − 3 + 6 = 11x." },
+      { id: "m2", num: 2, q: "What is the expansion of (3a + 2)²?", opts: [{ k: "a", t: "9a² + 4" }, { k: "b", t: "9a² + 12a + 4" }, { k: "c", t: "9a² + 6a + 4" }, { k: "d", t: "3a² + 12a + 4" }], ans: "b", why: "(3a)² + 2(3a)(2) + 2² = 9a² + 12a + 4.", ar: "9a² + 12a + 4." },
+      { id: "m3", num: 3, q: "Which is the factorisation of x² − 81?", opts: [{ k: "a", t: "(x − 9)²" }, { k: "b", t: "(x + 9)²" }, { k: "c", t: "(x + 9)(x − 9)" }, { k: "d", t: "(x − 81)(x + 1)" }], ans: "c", why: "81 = 9² → Difference of squares: (x + 9)(x − 9).", ar: "فرق بين مربعين: (x+9)(x−9)." },
+      { id: "m4", num: 4, q: "The coefficient of ab in (a + 4b)² is:", opts: [{ k: "a", t: "4" }, { k: "b", t: "8" }, { k: "c", t: "16" }, { k: "d", t: "2" }], ans: "b", why: "Middle term = 2(a)(4b) = 8ab → coefficient is 8!", ar: "2 × a × 4b = 8ab ← المعامل هو 8." },
+      { id: "m5", num: 5, q: "Which expression is equivalent to (2x − 5)(2x + 5)?", opts: [{ k: "a", t: "4x² + 25" }, { k: "b", t: "4x² − 25" }, { k: "c", t: "2x² − 25" }, { k: "d", t: "4x² − 20x + 25" }], ans: "b", why: "(2x)² − 5² = 4x² − 25.", ar: "فرق بين مربعين: 4x² − 25." }
+    ];
+
+    const MATCH_PAIRS = [
+      { id: "ma1", left: "(x + 3)²", right: "x² + 6x + 9", why: "Identity 1: x² + 2(x)(3) + 3²" },
+      { id: "ma2", left: "(x − 5)²", right: "x² − 10x + 25", why: "Identity 2: x² − 2(x)(5) + 5²" },
+      { id: "ma3", left: "x² − 16", right: "(x − 4)(x + 4)", why: "Difference of squares: x² − 4²" },
+      { id: "ma4", left: "(a + b)(a − b)", right: "a² − b²", why: "Identity 3 definition" },
+      { id: "ma5", left: "x² + 8x + 16", right: "(x + 4)²", why: "Perfect square: 2(x)(4) = 8x" }
+    ];
+    const MATCH_RIGHT_ORDER = ["(x − 4)(x + 4)", "x² + 6x + 9", "x² − 10x + 25", "a² − b²", "(x + 4)²"];
+
+    const STORE_KEY = "fikra_ws2_en_v1";
+    const PARENT_AR_KEY = "fikra_parent_ar";
+    const THEME_KEY = "fikra_theme";
+    const defaultState = { xp: 0, streak: 0, sound: true, tab: "concept", quizFilter: "fill", solvedWords: {}, wordProgress: {}, quizAnswers: {}, mmMode: "sq" };
+
+    let state = loadState(), activeId = null, sister = null, lastFillId = null, selectedMatchLeft = null, audioCtx = null;
+
+    function normMath(s) { return String(s || "").toLowerCase().replace(/²/g, "^2").replace(/⁷/g, "^7").replace(/[−–]/g, "-").replace(/\s+/g, ""); }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function loadState() { try { const r = localStorage.getItem(STORE_KEY); return r ? { ...structuredClone(defaultState), ...JSON.parse(r) } : structuredClone(defaultState); } catch { return structuredClone(defaultState); } }
+    function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} }
+
+    function applyTheme(t) {
+      const root = document.documentElement, icon = document.getElementById("theme-icon");
+      if (t === "dark") { root.classList.add("dark"); root.classList.remove("force-light"); if (icon) icon.textContent = "☀️"; }
+      else if (t === "light") { root.classList.remove("dark"); root.classList.add("force-light"); if (icon) icon.textContent = "🌙"; }
+      else { if (icon) icon.textContent = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "☀️" : "🌙"; }
+    }
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.classList.contains("dark") || (!root.classList.contains("force-light") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const next = isDark ? "light" : "dark";
+      try { localStorage.setItem(THEME_KEY, next); } catch {}
+      applyTheme(next);
+    }
+    function isParentArOn() { try { return localStorage.getItem(PARENT_AR_KEY) === "1"; } catch { return false; } }
+    function applyParentAr() {
+      const on = isParentArOn();
+      document.body.classList.toggle("show-parent-ar", on);
+      const lbl = document.getElementById("parent-ar-label"), btn = document.getElementById("btn-parent-ar");
+      if (lbl) lbl.textContent = on ? "Parent AR: ON" : "Parent AR";
+      if (btn) btn.className = `inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl border text-xs font-semibold transition cursor-pointer ${on ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]"}`;
+    }
+    function toggleParentAr() { try { localStorage.setItem(PARENT_AR_KEY, isParentArOn() ? "0" : "1"); } catch {} applyParentAr(); }
+    function toggleSound() { state.sound = !state.sound; saveState(); document.getElementById("sound-icon").textContent = state.sound ? "🔔" : "🔕"; }
+
+    function playChime(kind) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime, notes = kind === "win" ? [523.25, 659.25, 783.99] : kind === "step" ? [440, 554.37] : [220, 196];
+        notes.forEach((f, i) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = kind === "err" ? "triangle" : "sine"; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, now + i * 0.08); g.gain.exponentialRampToValueAtTime(0.07, now + i * 0.08 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.25);
+          o.connect(g); g.connect(audioCtx.destination); o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.27);
+        });
+      } catch {}
+    }
+
+    function confetti(el) {
+      const colors = ["var(--primary)", "var(--success)", "var(--warning)"];
+      const r = el ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 3, width: 0, height: 0 };
+      for (let i = 0; i < 16; i++) {
+        const d = document.createElement("span");
+        d.className = "confetti-piece"; d.style.background = colors[i % 3];
+        d.style.left = `${r.left + r.width / 2}px`; d.style.top = `${r.top + r.height / 2}px`;
+        const a = (Math.PI * 2 * i) / 16 + Math.random() * 0.3, dist = 50 + Math.random() * 80;
+        d.style.setProperty("--dx", `${Math.cos(a) * dist}px`); d.style.setProperty("--dy", `${Math.sin(a) * dist - 20}px`); d.style.setProperty("--rot", `${(Math.random() - 0.5) * 320}deg`);
+        document.body.appendChild(d); setTimeout(() => d.remove(), 950);
+      }
+    }
+
+    function awardXP(n, el) { state.xp += n; state.streak += 1; saveState(); updateStats(); playChime("win"); if (el) confetti(el); }
+    function breakStreak() { state.streak = 0; saveState(); updateStats(); playChime("err"); }
+    function confirmReset() { if (confirm("Reset all progress for Worksheet 2?")) { state = { ...structuredClone(defaultState), sound: state.sound }; activeId = null; saveState(); init(); } }
+
+    function updateStats() {
+      const pDone = PROBLEMS.filter(p => state.solvedWords[p.id]).length;
+      const fDone = QUIZ_FILL.filter(q => state.quizAnswers[q.id]?.ok).length;
+      const tDone = QUIZ_TF.filter(q => state.quizAnswers[q.id]?.ok).length;
+      const mDone = QUIZ_MCQ.filter(q => state.quizAnswers[q.id]?.ok).length;
+      const maDone = MATCH_PAIRS.filter(q => state.quizAnswers[q.id]?.ok).length;
+      const tot = pDone + fDone + tDone + mDone + maDone, pct = Math.round((tot / 42) * 100);
+      document.getElementById("total-done-text").textContent = `${tot} / 42`;
+      document.getElementById("ring-pct").textContent = `${pct}%`;
+      document.getElementById("progress-ring").style.strokeDashoffset = String(94.25 - (94.25 * pct) / 100);
+      document.getElementById("xp-value").textContent = String(state.xp);
+      document.getElementById("streak-value").textContent = String(state.streak);
+      document.getElementById("rank-value").textContent = tot === 42 ? "Identity Master" : state.xp >= 300 ? "Factor Pro" : state.xp >= 120 ? "Pattern Finder" : "Explorer";
+      const b = document.getElementById("problems-done-badge"); if (b) b.textContent = `${pDone} / 10`;
+      const qp = document.getElementById("quiz-score-pill"); if (qp) qp.textContent = `${fDone + tDone + mDone + maDone} / 32`;
+      const cf = document.getElementById("qcount-fill"), ct = document.getElementById("qcount-tf"), cm = document.getElementById("qcount-mcq"), cma = document.getElementById("qcount-match");
+      if (cf) cf.textContent = `(${fDone}/13)`; if (ct) ct.textContent = `(${tDone}/9)`; if (cm) cm.textContent = `(${mDone}/5)`; if (cma) cma.textContent = `(${maDone}/5)`;
+    }
+
+    function switchTab(tab) {
+      state.tab = tab; saveState();
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const a = btn.dataset.tab === tab;
+        btn.className = `tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer shrink-0 ${a ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] shadow-sm" : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"}`;
+      });
+      if (tab === "problems" && !activeId) renderProblemsGrid();
+      else if (tab === "quiz") renderQuiz();
+      else if (tab === "concept") setMMMode(state.mmMode || "sq");
+    }
+
+    function setMMMode(mode) {
+      state.mmMode = mode; saveState();
+      document.querySelectorAll(".mm-btn").forEach(b => {
+        const a = b.id === `mm-btn-${mode}`;
+        b.className = `mm-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${a ? "bg-[var(--card)] border border-[var(--border)] shadow-sm" : "text-[var(--muted-foreground)] border border-transparent"}`;
+      });
+      const s = document.getElementById("mm-slider");
+      s.min = 1; s.max = 9; s.value = mode === "sq" ? 2 : 1;
+      updateMMLab();
+    }
+
+    function updateMMLab() {
+      const m = state.mmMode || "sq", k = Number(document.getElementById("mm-slider").value);
+      const lbl = document.getElementById("mm-label"), val = document.getElementById("mm-val");
+      const st = document.getElementById("mm-story"), stAr = document.getElementById("mm-story-ar"), out = document.getElementById("mm-output");
+      if (m === "sq") {
+        const n = 100 + k;
+        lbl.textContent = "Add k to 100:"; val.textContent = `${n}²`;
+        st.textContent = `Rewrite ${n}² as (100 + ${k})² — your brain computes all 3 easy pieces immediately!`;
+        stAr.textContent = `اكتب ${n} على شكل (100 + ${k})² لحساب التربيع ذهنياً في ثوانٍ!`;
+        out.innerHTML = `
+          <div class="text-base font-bold math-pill">${n}² = (100 + ${k})²</div>
+          <div class="text-xs font-mono space-y-1 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+            <div>= 100² + 2(100)(${k}) + ${k}²</div>
+            <div>= 10,000 + ${200 * k} + ${k * k}</div>
+            <div class="text-sm font-bold text-[var(--success)]">= ${(n * n).toLocaleString()}</div>
+          </div>`;
+      } else {
+        const a = 50 - k, b = 50 + k;
+        lbl.textContent = "Distance d from 50:"; val.textContent = `${a} × ${b}`;
+        st.textContent = `Notice 50 is dead-center between ${a} and ${b}! Apply (50 − ${k})(50 + ${k}) = 50² − ${k}².`;
+        stAr.textContent = `العدد 50 في المنتصف تماماً بين ${a} و ${b}، لذا الناتج هو 2500 − ${k*k}!`;
+        out.innerHTML = `
+          <div class="text-base font-bold math-pill">${a} × ${b} = (50 − ${k})(50 + ${k})</div>
+          <div class="text-xs font-mono space-y-1 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+            <div>= 50² − ${k}²</div>
+            <div>= 2,500 − ${k * k}</div>
+            <div class="text-sm font-bold text-[var(--success)]">= ${(a * b).toLocaleString()}</div>
+          </div>`;
+      }
+    }
+
+    function renderProblemsGrid() {
+      document.getElementById("problems-list-view").classList.remove("hidden");
+      document.getElementById("problem-detail-view").classList.add("hidden");
+      document.getElementById("problems-grid").innerHTML = PROBLEMS.map(p => {
+        const done = Boolean(state.solvedWords[p.id]);
+        return `<button type="button" onclick="openProblem('${p.id}')" class="card-hover text-left bg-[var(--card)] border ${done ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 flex flex-col justify-between gap-2.5 cursor-pointer">
+          <div class="flex items-center justify-between w-full">
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)]">${p.cat}</span>
+            <span class="text-xs font-semibold ${done ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${done ? '✓ Solved' : 'Start →'}</span>
+          </div>
+          <div class="text-sm font-bold math-pill">${p.title}</div>
+        </button>`;
+      }).join("");
+      updateStats();
+    }
+
+    function openProblem(id) { activeId = id; sister = null; document.getElementById("problems-list-view").classList.add("hidden"); document.getElementById("problem-detail-view").classList.remove("hidden"); renderDetail(id); }
+    function closeProblemDetail() { activeId = null; sister = null; renderProblemsGrid(); }
+    function navigateProblem(d) { const i = PROBLEMS.findIndex(p => p.id === activeId); if (i + d >= 0 && i + d < PROBLEMS.length) openProblem(PROBLEMS[i + d].id); }
+    function getWP(id) { if (!state.wordProgress[id]) state.wordProgress[id] = { s1: false, s2: false, s3: false, hint: false }; return state.wordProgress[id]; }
+
+    function renderDetail(id) {
+      const idx = PROBLEMS.findIndex(p => p.id === id), p = PROBLEMS[idx], prog = getWP(id), solved = Boolean(state.solvedWords[id]);
+      document.getElementById("btn-prev-prob").disabled = idx === 0;
+      document.getElementById("btn-next-prob").disabled = idx === PROBLEMS.length - 1;
+      const toolLabel = TOOLS.find(t => t.key === p.tool).label;
+
+      document.getElementById("problem-workspace").innerHTML = `
+        <div class="bg-[var(--card)] border ${solved ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 sm:p-6 space-y-3 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">${p.cat} • Q${p.num}/10</span>
+            ${prog.s1 ? `<span class="text-xs font-bold px-3 py-1 rounded-full bg-[var(--success)] text-[var(--primary-foreground)]">${toolLabel}</span>` : ''}
+          </div>
+          <div class="text-lg sm:text-xl font-bold math-pill">${p.cat}: ${p.title}</div>
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 text-xs sm:text-sm"><strong>💡 Idea Clue:</strong> ${p.storyEn}</div>
+          <p class="parent-ar-block text-xs bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5">${p.storyAr}</p>
+        </div>
+
+        <div class="bg-[var(--card)] border ${prog.s1 ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${prog.s1 ? 'bg-[var(--success)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)]'}">${prog.s1 ? '✓' : '1'}</span>Step 1: Pick the right identity!</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            ${TOOLS.map(t => `<button type="button" onclick="checkS1('${p.id}','${t.key}')" class="px-3 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition ${prog.s1 && t.key === p.tool ? 'border-[var(--success)] bg-[var(--background)] text-[var(--success)]' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]'}">${t.label}</button>`).join("")}
+          </div>
+          <div id="s1-msg" class="text-xs font-medium ${prog.s1 ? 'text-[var(--success)]' : 'hidden'}">${prog.s1 ? `✅ Spot on! Use <strong>${toolLabel}</strong>.` : ''}</div>
+        </div>
+
+        ${prog.s1 ? `
+        <div class="bg-[var(--card)] border ${prog.s2 ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 space-y-3 animate-pop">
+          <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${prog.s2 ? 'bg-[var(--success)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)]'}">${prog.s2 ? '✓' : '2'}</span>Step 2: ${p.step2Prompt}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${p.step2Opts.map(o => `<button type="button" onclick="checkS2('${p.id}','${o.replace(/'/g, "\\'")}')" class="px-3 py-2.5 rounded-xl border text-xs font-semibold math-pill justify-center cursor-pointer transition ${prog.s2 && o === p.step2Ans ? 'border-[var(--success)] bg-[var(--background)] text-[var(--success)]' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]'}">${o}</button>`).join("")}
+          </div>
+          <div id="s2-msg" class="text-xs font-medium ${prog.s2 ? 'text-[var(--success)]' : 'hidden'}">${prog.s2 ? `✅ Great! <strong>${p.step2Ans}</strong>` : ''}</div>
+        </div>` : ''}
+
+        ${prog.s2 ? `
+        <div class="bg-[var(--card)] border ${prog.s3 ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 space-y-3 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold flex items-center gap-2"><span class="w-6 h-6 rounded-full text-xs flex items-center justify-center font-bold ${prog.s3 ? 'bg-[var(--success)] text-[var(--primary-foreground)]' : 'bg-[var(--background)] border border-[var(--border)]'}">${prog.s3 ? '✓' : '3'}</span>Step 3: Enter Final Answer</h3>
+            ${prog.s3 ? '' : `<button type="button" onclick="toggleHint('${p.id}')" class="text-xs font-semibold text-[var(--primary)] cursor-pointer hover:underline">💡 Hint</button>`}
+          </div>
+          ${prog.hint ? `<div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 text-xs">💡 ${p.hintEn}<p class="parent-ar-block mt-1 pt-1 border-t border-[var(--border)]">${p.hintAr}</p></div>` : ''}
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="s3-inp" type="text" placeholder="type answer..." value="${prog.s3 ? p.answerDisplay : ''}" ${prog.s3 ? 'disabled' : ''} onkeydown="if(event.key==='Enter') checkS3('${p.id}')" class="flex-1 min-w-[160px] max-w-[260px] px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] font-bold math-pill text-sm outline-none focus:border-[var(--primary)]" />
+            ${prog.s3 ? '' : `<button type="button" onclick="appendSup('s3-inp')" class="px-2.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold cursor-pointer">x²</button>
+            <button type="button" onclick="checkS3('${p.id}', this)" class="px-4 py-2 rounded-xl bg-[var(--success)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer">Check Answer</button>`}
+          </div>
+          <div id="s3-msg" class="text-xs ${prog.s3 ? 'text-[var(--success)] font-bold' : 'hidden'}">${prog.s3 ? `🎉 Correct! Final Answer: <span class="math-pill">${p.answerDisplay}</span>` : ''}</div>
+        </div>` : ''}
+
+        ${prog.s3 ? `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 animate-pop">
+          <div class="bg-[var(--card)] border border-[var(--primary)] rounded-2xl p-4 space-y-2">
+            <div class="text-xs font-bold text-[var(--primary)]">🧠 Core Golden Rule</div>
+            <p class="text-xs sm:text-sm leading-relaxed">${p.goldenEn}</p>
+            <p class="parent-ar-block text-xs text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)]">${p.goldenAr}</p>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+            <div class="text-xs font-bold">📝 Model Exam Steps</div>
+            <ol class="text-xs space-y-1 bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 font-mono">${p.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+          </div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3 animate-pop">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><div class="text-sm font-bold">🚀 Try a Similar Question!</div><div class="text-xs text-[var(--muted-foreground)]">Same identity, fresh numbers.</div></div>
+            <button type="button" onclick="spawnSister('${p.id}')" class="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold cursor-pointer">🎲 ${sister ? 'New Numbers' : 'Generate Similar Q'}</button>
+          </div>
+          <div id="sister-box"></div>
+        </div>` : ''}
+      `;
+      if (prog.s3 && sister) renderSister();
+    }
+
+    function appendSup(id) { const el = document.getElementById(id); if (el && !el.disabled) { el.value += "²"; el.focus(); } }
+    function checkS1(id, key) {
+      const p = PROBLEMS.find(x => x.id === id), prog = getWP(id), msg = document.getElementById("s1-msg");
+      if (key === p.tool) { if (!prog.s1) { prog.s1 = true; state.xp += 10; playChime("step"); saveState(); updateStats(); } renderDetail(id); }
+      else { breakStreak(); msg.classList.remove("hidden", "text-[var(--success)]"); msg.classList.add("text-[var(--error)]"); msg.textContent = "Not quite — count terms (2 vs 3) and check the middle sign (+ vs −)!"; }
+    }
+    function checkS2(id, val) {
+      const p = PROBLEMS.find(x => x.id === id), prog = getWP(id), msg = document.getElementById("s2-msg");
+      if (val === p.step2Ans) { if (!prog.s2) { prog.s2 = true; state.xp += 15; playChime("step"); saveState(); updateStats(); } renderDetail(id); }
+      else { breakStreak(); msg.classList.remove("hidden", "text-[var(--success)]"); msg.classList.add("text-[var(--error)]"); msg.textContent = "Try again! Check coefficients and signs carefully."; }
+    }
+    function checkS3(id, btn) {
+      const p = PROBLEMS.find(x => x.id === id), prog = getWP(id), msg = document.getElementById("s3-msg");
+      const v = normMath(document.getElementById("s3-inp").value); if (!v) return;
+      if (p.accepted.map(normMath).includes(v)) {
+        if (!state.solvedWords[id]) { prog.s3 = true; state.solvedWords[id] = true; awardXP(30, btn || document.getElementById("s3-inp")); }
+        renderDetail(id);
+      } else {
+        breakStreak(); msg.classList.remove("hidden", "text-[var(--success)]"); msg.classList.add("text-[var(--error)]");
+        msg.textContent = "Almost! Check signs & squares (tip: tap x² or type ^2). Click 💡 Hint if stuck!";
+      }
+    }
+    function toggleHint(id) { const prog = getWP(id); prog.hint = !prog.hint; saveState(); renderDetail(id); }
+    function spawnSister(id) { sister = PROBLEMS.find(x => x.id === id).sister(); renderSister(); }
+    function renderSister() {
+      const b = document.getElementById("sister-box"); if (!b || !sister) return;
+      b.innerHTML = `<div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-4 space-y-2.5">
+        <div class="text-sm font-bold math-pill">${sister.q}</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="sis-inp" type="text" placeholder="answer..." onkeydown="if(event.key==='Enter') checkSister()" class="w-44 px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] font-bold math-pill text-xs" />
+          <button type="button" onclick="appendSup('sis-inp')" class="px-2 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold cursor-pointer">x²</button>
+          <button type="button" onclick="checkSister(this)" class="px-3.5 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer">Check</button>
+        </div>
+        <div id="sis-msg" class="text-xs font-medium"></div>
+      </div>`;
+    }
+    function checkSister(btn) {
+      const v = normMath(document.getElementById("sis-inp").value), m = document.getElementById("sis-msg");
+      const target = normMath(sister.ans);
+      const ok = v === target || (sister.ans.includes(")(") && v === target.replace(/(\([^)]+\))(\([^)]+\))/, "$2$1"));
+      if (ok) { awardXP(20, btn); m.className = "text-xs font-bold text-[var(--success)]"; m.textContent = `🌟 Nailed it! Answer: ${sister.ans.replace(/\^2/g, "²")}`; }
+      else { breakStreak(); m.className = "text-xs font-medium text-[var(--error)]"; m.textContent = `Answer: ${sister.ans.replace(/\^2/g, "²")}. Try another!`; }
+    }
+
+    function setQuizFilter(f) { state.quizFilter = f; saveState(); renderQuiz(); }
+    function renderQuiz() {
+      const f = state.quizFilter || "fill";
+      document.querySelectorAll(".qtab-btn").forEach(btn => {
+        const a = btn.id === `qtab-${f}`;
+        btn.className = `qtab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition ${a ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]"}`;
+      });
+      const c = document.getElementById("quiz-content");
+
+      if (f === "fill") {
+        c.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-2">
+          <div class="text-xs font-bold text-[var(--muted-foreground)]">Word Bank (tap to fill the active blank):</div>
+          <div class="flex flex-wrap gap-1.5">${FILL_BANK.map(w => `<button type="button" onclick="insertWord('${w}')" class="px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-xs font-semibold math-pill hover:border-[var(--primary)] cursor-pointer">${w}</button>`).join("")}</div>
+        </div>` + QUIZ_FILL.map(q => {
+          const ans = state.quizAnswers[q.id], ok = ans?.ok;
+          return `<div class="bg-[var(--card)] border ${ok ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 space-y-2.5">
+            <p class="text-xs sm:text-sm font-semibold"><span class="text-[var(--muted-foreground)] mr-1">${q.num}.</span> ${q.q}</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="inp-${q.id}" type="text" value="${ans?.val || ''}" ${ok ? 'disabled' : ''} onfocus="lastFillId='${q.id}'" placeholder="type answer..." onkeydown="if(event.key==='Enter') checkFill('${q.id}')" class="flex-1 min-w-[140px] max-w-[240px] px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm font-semibold math-pill outline-none focus:border-[var(--primary)]" />
+              ${ok ? '' : `<button type="button" onclick="checkFill('${q.id}', this)" class="px-3.5 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold cursor-pointer">Check</button>
+              <button type="button" onclick="revealFill('${q.id}')" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)] cursor-pointer">Show</button>`}
+            </div>
+            ${ans ? `<div class="text-xs rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 space-y-1">
+              <div class="${ok ? 'text-[var(--success)]' : 'text-[var(--error)]'} font-medium">${ok ? `✅ <strong>${q.disp}</strong> — ` : `❌ Answer: <strong>${q.disp}</strong> — `}<span class="text-[var(--foreground)]">${q.why}</span></div>
+              <p class="parent-ar-block text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">${q.ar}</p>
+            </div>` : ''}
+          </div>`;
+        }).join("");
+      } else if (f === "tf") {
+        c.innerHTML = QUIZ_TF.map(q => {
+          const ans = state.quizAnswers[q.id], ok = ans?.ok;
+          return `<div class="bg-[var(--card)] border ${ok ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 space-y-3">
+            <p class="text-xs sm:text-sm font-semibold"><span class="text-[var(--muted-foreground)] mr-1">${q.num}.</span> ${q.q}</p>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="checkTF('${q.id}', true, this)" class="px-4 py-2 rounded-xl border text-xs font-bold cursor-pointer transition ${ans && ans.val === true ? (ok ? 'bg-[var(--success)] text-[var(--primary-foreground)] border-[var(--success)]' : 'bg-[var(--error)] text-[var(--primary-foreground)] border-[var(--error)]') : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]'}">✓ True</button>
+              <button type="button" onclick="checkTF('${q.id}', false, this)" class="px-4 py-2 rounded-xl border text-xs font-bold cursor-pointer transition ${ans && ans.val === false ? (ok ? 'bg-[var(--success)] text-[var(--primary-foreground)] border-[var(--success)]' : 'bg-[var(--error)] text-[var(--primary-foreground)] border-[var(--error)]') : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]'}">✗ False</button>
+            </div>
+            ${ans ? `<div class="text-xs rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 space-y-1">
+              <div class="${ok ? 'text-[var(--success)]' : 'text-[var(--error)]'} font-medium">${ok ? '✅' : '❌'} <span class="text-[var(--foreground)]">${q.why}</span></div>
+              <p class="parent-ar-block text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">${q.ar}</p>
+            </div>` : ''}
+          </div>`;
+        }).join("");
+      } else if (f === "mcq") {
+        c.innerHTML = QUIZ_MCQ.map(q => {
+          const ans = state.quizAnswers[q.id], ok = ans?.ok;
+          return `<div class="bg-[var(--card)] border ${ok ? 'border-[var(--success)]' : 'border-[var(--border)]'} rounded-2xl p-4 space-y-3">
+            <p class="text-xs sm:text-sm font-semibold"><span class="text-[var(--muted-foreground)] mr-1">${q.num}.</span> ${q.q}</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${q.opts.map(o => {
+                const chosen = ans && ans.val === o.k, right = o.k === q.ans;
+                let cls = "bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)]";
+                if (chosen && ok) cls = "bg-[var(--success)] text-[var(--primary-foreground)] border-[var(--success)]";
+                else if (chosen && !ok) cls = "bg-[var(--error)] text-[var(--primary-foreground)] border-[var(--error)]";
+                else if (ok && right) cls = "border-[var(--success)] bg-[var(--background)]";
+                return `<button type="button" onclick="checkMCQ('${q.id}', '${o.k}', this)" class="text-left px-3 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition ${cls}"><span class="font-bold">${o.k})</span> <span class="math-pill">${o.t}</span></button>`;
+              }).join("")}
+            </div>
+            ${ans ? `<div class="text-xs rounded-xl bg-[var(--background)] border border-[var(--border)] p-2.5 space-y-1">
+              <div class="${ok ? 'text-[var(--success)]' : 'text-[var(--error)]'} font-medium">${ok ? '✅' : '❌'} <span class="text-[var(--foreground)]">${q.why}</span></div>
+              <p class="parent-ar-block text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">${q.ar}</p>
+            </div>` : ''}
+          </div>`;
+        }).join("");
+      } else {
+        // Interactive Tap-to-Match Game!
+        const matchedRights = new Set(MATCH_PAIRS.filter(p => state.quizAnswers[p.id]?.ok).map(p => p.right));
+        c.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold">🔗 Tap-to-Match: Column A ↔ Column B</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Tap an item in <strong>Column A</strong>, then tap its matching partner in <strong>Column B</strong>!</div>
+            </div>
+            <span id="match-msg" class="text-xs font-semibold text-[var(--primary)]">${selectedMatchLeft ? 'Now pick a match in Column B →' : ''}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-[var(--muted-foreground)] text-center">Column A</div>
+              ${MATCH_PAIRS.map(p => {
+                const ok = state.quizAnswers[p.id]?.ok;
+                const sel = selectedMatchLeft === p.id;
+                return `<button type="button" ${ok ? 'disabled' : ''} onclick="tapMatchLeft('${p.id}')" class="w-full px-3 py-3 rounded-xl border text-xs sm:text-sm font-bold math-pill justify-center transition ${ok ? 'bg-[var(--success)] text-[var(--primary-foreground)] border-[var(--success)] opacity-90' : sel ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] cursor-pointer' : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)] cursor-pointer'}">${ok ? '✓ ' : ''}${p.left}</button>`;
+              }).join("")}
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-[var(--muted-foreground)] text-center">Column B</div>
+              ${MATCH_RIGHT_ORDER.map(rt => {
+                const ok = matchedRights.has(rt);
+                return `<button type="button" ${ok ? 'disabled' : ''} onclick="tapMatchRight('${rt.replace(/'/g, "\\'")}', this)" class="w-full px-3 py-3 rounded-xl border text-xs sm:text-sm font-bold math-pill justify-center transition ${ok ? 'bg-[var(--success)] text-[var(--primary-foreground)] border-[var(--success)] opacity-90' : 'bg-[var(--background)] border-[var(--border)] hover:border-[var(--primary)] cursor-pointer'}">${ok ? '✓ ' : ''}${rt}</button>`;
+              }).join("")}
+            </div>
+          </div>
+          <p class="parent-ar-block text-xs bg-[var(--background)] border border-[var(--border)] rounded-xl p-2.5">اضغط على عنصر من العمود A ثم اضغط على الإجابة المطابقة له من العمود B!</p>
+        </div>`;
+      }
+      updateStats();
+    }
+
+    function tapMatchLeft(id) { selectedMatchLeft = selectedMatchLeft === id ? null : id; renderQuiz(); }
+    function tapMatchRight(rt, btn) {
+      if (!selectedMatchLeft) { const m = document.getElementById("match-msg"); if (m) { m.className = "text-xs font-semibold text-[var(--warning)]"; m.textContent = "Tap a card in Column A first!"; } return; }
+      const p = MATCH_PAIRS.find(x => x.id === selectedMatchLeft);
+      if (p.right === rt) {
+        state.quizAnswers[p.id] = { val: rt, ok: true }; selectedMatchLeft = null;
+        awardXP(12, btn); renderQuiz();
+      } else {
+        breakStreak(); selectedMatchLeft = null; renderQuiz();
+        const m = document.getElementById("match-msg"); if (m) { m.className = "text-xs font-semibold text-[var(--error)]"; m.textContent = `Not a match — try again!`; }
+      }
+    }
+
+    function insertWord(w) {
+      let t = lastFillId ? document.getElementById(`inp-${lastFillId}`) : null;
+      if (!t || t.disabled) { const n = QUIZ_FILL.find(q => !state.quizAnswers[q.id]?.ok); if (n) { t = document.getElementById(`inp-${n.id}`); lastFillId = n.id; } }
+      if (t && !t.disabled) { t.value = w; t.focus(); }
+    }
+    function checkFill(id, btn) {
+      const q = QUIZ_FILL.find(x => x.id === id);
+      const raw = (document.getElementById(`inp-${id}`).value || "").trim(); if (!raw) return;
+      const ok = q.acc.map(normMath).includes(normMath(raw)), prev = state.quizAnswers[id]?.ok;
+      state.quizAnswers[id] = { val: raw, ok };
+      if (ok && !prev) awardXP(10, btn); else if (!ok) breakStreak();
+      saveState(); renderQuiz();
+    }
+    function revealFill(id) { const q = QUIZ_FILL.find(x => x.id === id); state.quizAnswers[id] = { val: q.disp, ok: false }; saveState(); renderQuiz(); }
+    function checkTF(id, val, btn) {
+      const q = QUIZ_TF.find(x => x.id === id); if (state.quizAnswers[id]?.ok) return;
+      const ok = val === q.ans; state.quizAnswers[id] = { val, ok };
+      if (ok) awardXP(10, btn); else breakStreak();
+      saveState(); renderQuiz();
+    }
+    function checkMCQ(id, key, btn) {
+      const q = QUIZ_MCQ.find(x => x.id === id); if (state.quizAnswers[id]?.ok) return;
+      const ok = key === q.ans; state.quizAnswers[id] = { val: key, ok };
+      if (ok) awardXP(12, btn); else breakStreak();
+      saveState(); renderQuiz();
+    }
+
+    function init() {
+      try { applyTheme(localStorage.getItem(THEME_KEY) || "auto"); } catch { applyTheme("auto"); }
+      applyParentAr();
+      document.getElementById("sound-icon").textContent = state.sound ? "🔔" : "🔕";
+      updateStats();
+      setMMMode(state.mmMode || "sq");
+      switchTab(state.tab || "concept");
+    }
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
